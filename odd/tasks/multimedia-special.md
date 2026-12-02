@@ -275,7 +275,7 @@ El hero y el reportaje deben formar una experiencia narrativa continua.
 
 No presentes el video dentro de una tarjeta pequeña o genérica.
 
-### Sección 3. Cómic periodístico
+### Sección 3. Cómic
 
 Sección dedicada a presentar la investigación mediante narrativa ilustrada.
 

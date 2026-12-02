@@ -56,7 +56,7 @@ test('comic cover is the real first page artwork instead of a demo placeholder',
   expect(source.searchParams.get('url') ?? source.pathname).toContain('/comic/los-vampiros/01.webp');
   await expect(image).toHaveAttribute('alt', /^Portada del cómic/);
   const caption = cover.locator('figcaption');
-  await expect(caption).toContainText('Cómic periodístico');
+  await expect(caption).toContainText('Cómic');
   await expect(caption).toContainText('10 páginas');
   await expect(page.getByText('La espera')).toHaveCount(0);
   await expect(page.locator('svg[aria-label*="Ilustración ficticia"]')).toHaveCount(0);

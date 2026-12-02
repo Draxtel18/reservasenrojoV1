@@ -11,7 +11,7 @@ export const comic = {
   id: 'los-vampiros',
   title: 'Los vampiros',
   subtitle: 'Una red de sangre, impunidad y engaños en Piura',
-  kind: 'Cómic periodístico',
+  kind: 'Cómic',
   cover: "/comic/los-vampiros/01.webp",
   pages: [
   {

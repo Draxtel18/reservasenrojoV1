@@ -6,7 +6,7 @@ import { SectionContent } from '@/components/section-content';
 import { isComingSoon, publishedSections, sections } from '@/content/editorial';
 
 const titles: Record<string, string> = {
-  reportaje: 'Reportaje audiovisual', comic: 'Cómic periodístico', podcast: 'Podcast',
+  reportaje: 'Reportaje audiovisual', comic: 'Cómic', podcast: 'Podcast',
   participa: 'Experiencia periodística gamificada', cronologia: 'Cronología', lectura: 'Reportaje escrito', equipo: 'Sobre nosotros',
 };
 

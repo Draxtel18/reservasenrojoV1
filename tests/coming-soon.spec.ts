@@ -40,7 +40,7 @@ test('no navigation surface links to a locked format', async ({ page }) => {
 
 test('published formats still resolve with their own content', async ({ page }) => {
   const titles: Record<string, string> = {
-    '/reportaje': 'Reportaje audiovisual', '/comic': 'Cómic periodístico',
+    '/reportaje': 'Reportaje audiovisual', '/comic': 'Cómic',
     '/participa': 'Experiencia periodística gamificada', '/cronologia': 'Cronología', '/equipo': 'Sobre nosotros',
   };
   for (const [route, title] of Object.entries(titles)) {

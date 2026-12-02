@@ -99,7 +99,7 @@ export function ComicReader() {
       <div className={styles.shell}>
         <header className={styles.header}>
           <div className={styles.headings}>
-            <p className={styles.kicker}>Cómic periodístico</p>
+            <p className={styles.kicker}>Cómic</p>
             <div className={styles.titleRow}>
               <h2 ref={heading} id="comic-reader-title" tabIndex={-1}>{comic.title}</h2>
               <p className={styles.counter} aria-live="polite">Página {page + 1} de {PAGES.length}</p>
