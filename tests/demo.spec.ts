@@ -21,19 +21,20 @@ test('comic demo can be read, navigated and closed with focus restored', async (
   await expect(trigger).toBeFocused();
 });
 
-// Pending: /podcast is gated by comingSoonFormats, so the demo audio cannot be reached.
-// Restore this coverage by deleting the format from comingSoonFormats, not by rewriting the test.
-test.fixme('podcast demo has real playable audio and a labeled transcript', async ({ page }) => {
+// The episode is a real interview, so it must be reachable and playable.
+test('podcast episode is the real interview with playable audio', async ({ page }) => {
   await page.goto('/podcast');
-  await expect(page.locator('#podcast')).toContainText('sintética');
+  await expect(page.locator('#podcast')).toContainText('Waldi Requena');
   const audio = page.locator('audio');
   await expect(audio).toHaveCount(1);
   await expect(audio).not.toHaveAttribute('autoplay');
-  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).duration)).toBeGreaterThan(15);
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).duration)).toBeGreaterThan(200);
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).duration)).toBeLessThan(260);
+  expect(await audio.evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
   await audio.evaluate(async element => { const player = element as HTMLAudioElement; player.muted = true; await player.play(); });
   await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(.1);
   await audio.evaluate(element => (element as HTMLAudioElement).pause());
-  await expect(page.getByText('Transcripción', { exact: true })).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('sintética');
 });
 
 test('photo captions sit outside the image clipping frame with breathing room', async ({ page }) => {

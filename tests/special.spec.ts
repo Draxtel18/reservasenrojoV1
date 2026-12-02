@@ -11,6 +11,8 @@ test('the editorial shell renders its sections and formats', async ({ page }) =>
   await expect(page.locator('.profile').first()).toBeVisible();
   await expect(page.locator('.profile-name').first()).not.toBeEmpty();
   await expect(page.locator('audio')).toHaveCount(0);
+  await page.goto('/lectura');
+  await expect(page.locator('#lectura')).toBeVisible();
   await page.goto('/cronologia');
   await expect(page.locator('.demo-timeline-item').first()).toBeVisible();
 });

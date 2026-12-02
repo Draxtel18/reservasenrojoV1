@@ -28,8 +28,9 @@ test('the portal comic card shows the real cover without an embedded reader trig
 
 test('every published format is a real deep link with its own content', async ({ page }) => {
   const titles: Record<string, string> = {
-    reportaje: 'Reportaje audiovisual', comic: 'Cómic',
-    participa: 'Experiencia periodística gamificada', cronologia: 'Cronología', equipo: 'Sobre nosotros',
+    reportaje: 'Reportaje audiovisual', comic: 'Cómic', podcast: 'Podcast',
+    participa: 'Experiencia periodística gamificada', cronologia: 'Cronología',
+    lectura: 'Reportaje escrito', equipo: 'Sobre nosotros',
   };
   for (const [route, title] of Object.entries(titles)) {
     const response = await page.goto(`/${route}`);
@@ -40,6 +41,7 @@ test('every published format is a real deep link with its own content', async ({
   await expect(page.locator('.profile')).toHaveCount(9);
   const response = await page.goto('/seccion-inexistente');
   expect(response?.status()).toBe(404);
+  await expect(page.locator('main h1')).toHaveText('Página no encontrada');
 });
 
 test('logo uses transparent WebP without redrawing the artwork', async ({ page }) => {
@@ -63,8 +65,8 @@ test('logo uses transparent WebP without redrawing the artwork', async ({ page }
 
 test('all raster content uses working WebP sources on every route', async ({ page, request }) => {
   const sources = new Set<string>();
-  // The 404 page has no raster images by design, so locked routes are not listed here.
-  for (const route of ['/', '/reportaje', '/comic', '/participa', '/cronologia', '/equipo']) {
+  // The 404 page has no raster images by design, so unknown routes are not listed here.
+  for (const route of ['/', '/reportaje', '/comic', '/podcast', '/participa', '/cronologia', '/lectura', '/equipo']) {
     await page.goto(route);
     const images = await page.locator('img').evaluateAll(elements => elements.map(image => image.getAttribute('src')!));
     expect(images.length).toBeGreaterThan(0);

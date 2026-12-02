@@ -1,7 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 
 const comicKey = 'reservas:progress:v1:comic-los-vampiros';
-const audioKey = 'reservas:progress:v1:podcast-la-espera';
+const audioKey = 'reservas:progress:v1:podcast-waldi-requena';
 async function swipe(page: Page, dx: number, dy: number, touches = 1) {
   await page.locator('[data-comic-body]').evaluate((element, gesture) => {
     const points = Array.from({ length: gesture.touches }, (_, identifier) => new Touch({ identifier, target: element, clientX: 250, clientY: 200 }));
@@ -96,13 +96,12 @@ test('comic clamps corrupt progress and survives blocked storage', async ({ page
   await expect(page.getByRole('dialog')).toContainText('Página 2 de 10');
 });
 
-// Pending: /podcast is gated by comingSoonFormats, so the audio fixture is unreachable.
-// Restore this coverage by deleting the format from comingSoonFormats, not by rewriting the test.
-test.fixme('custom podcast controls use real WAV events and resume without autoplay', async ({ page }, testInfo) => {
+// The real interview runs 3:49, so every duration assertion is bounded by its real length.
+test('custom podcast controls use real audio events and resume without autoplay', async ({ page }, testInfo) => {
   await page.goto('/podcast');
   const audio = page.locator('audio').first();
-  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeGreaterThan(85);
-  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeLessThan(87);
+  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeGreaterThan(200);
+  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeLessThan(260);
   expect(await audio.evaluate(e => (e as HTMLAudioElement).paused)).toBe(true);
   await page.getByRole('button', { name: 'Reproducir audio', exact: true }).click();
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).currentTime)).toBeGreaterThan(.1);
@@ -126,19 +125,18 @@ test.fixme('custom podcast controls use real WAV events and resume without autop
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).currentTime)).toBe(0);
   await page.getByRole('button', { name: 'Retroceder 15 segundos', exact: true }).click();
   expect(await audio.evaluate(e => (e as HTMLAudioElement).currentTime)).toBe(0);
-  await page.getByText('Transcripción', { exact: true }).click();
-  await expect(page.locator('details[open] p')).toHaveCount(5);
+  await expect(page.getByRole('link', { name: /Descargar el audio/ })).toHaveAttribute('href', '/audio/entrevista-waldi-requena.mp3');
   await page.locator('[aria-label="Reproductor de audio"]').screenshot({ path: testInfo.outputPath('podcast-controls.png') });
 });
 
-// Pending: /podcast is gated by comingSoonFormats, so the audio fixture is unreachable.
-test.fixme('audio fixture error and ended events reset honestly without overwriting comic', async ({ page }) => {
+test('audio error and ended events reset honestly without overwriting comic', async ({ page }) => {
   await page.goto('/podcast');
   await page.evaluate(([comic, audio]) => { localStorage.setItem(comic, JSON.stringify({ position: 1 })); localStorage.setItem(audio, JSON.stringify({ position: 999999 })); }, [comicKey, audioKey]);
   await page.reload();
   const audio = page.locator('audio').first();
-  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeGreaterThan(85);
-  expect(await audio.evaluate(e => (e as HTMLAudioElement).currentTime)).toBeLessThan(86);
+  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeGreaterThan(200);
+  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeLessThan(260);
+  expect(await audio.evaluate(e => (e as HTMLAudioElement).currentTime)).toBeLessThan(1);
   await audio.evaluate(e => e.dispatchEvent(new Event('ended')));
   await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key)!).position, audioKey)).toBe(0);
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).position, comicKey)).toBe(1);
@@ -146,13 +144,13 @@ test.fixme('audio fixture error and ended events reset honestly without overwrit
   await expect(page.locator('[aria-label="Reproductor de audio"]').getByRole('alert')).toContainText('No se pudo');
 });
 
-// Pending: /podcast is gated by comingSoonFormats, so the audio fixture is unreachable.
-test.fixme('audio accepts malformed or blocked local storage without blocking playback', async ({ page }) => {
+test('audio accepts malformed or blocked local storage without blocking playback', async ({ page }) => {
   await page.goto('/podcast');
   await page.evaluate(key => localStorage.setItem(key, '{broken'), audioKey);
   await page.reload();
   const audio = page.locator('audio').first();
-  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeGreaterThan(85);
+  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeGreaterThan(200);
+  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeLessThan(260);
   expect(await audio.evaluate(e => (e as HTMLAudioElement).currentTime)).toBe(0);
   await page.evaluate(() => { Storage.prototype.getItem = () => { throw new Error('blocked'); }; Storage.prototype.setItem = () => { throw new Error('blocked'); }; });
   await page.getByRole('button', { name: 'Reproducir audio', exact: true }).click();
@@ -160,11 +158,11 @@ test.fixme('audio accepts malformed or blocked local storage without blocking pl
   await page.getByRole('button', { name: 'Pausar audio', exact: true }).click();
 });
 
-// Pending: /podcast is gated by comingSoonFormats, so the audio fixture is unreachable.
-test.fixme('audio rejection fixture and route cleanup do not leave playback behind', async ({ page }) => {
+test('audio rejection fixture and route cleanup do not leave playback behind', async ({ page }) => {
   await page.goto('/podcast');
   const audio = page.locator('audio').first();
-  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeGreaterThan(85);
+  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeGreaterThan(200);
+  await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeLessThan(260);
   await audio.evaluate(e => { (e as HTMLAudioElement).play = () => Promise.reject(new DOMException('Fixture denial', 'NotAllowedError')); });
   await page.getByRole('button', { name: 'Reproducir audio', exact: true }).click();
   await expect(page.locator('[aria-label="Reproductor de audio"]').getByRole('alert')).toContainText('No se pudo reproducir');

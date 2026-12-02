@@ -4,13 +4,22 @@ import { useEffect, useRef, useState } from 'react';
 import { readProgress, writeProgress } from '@/lib/playback-progress';
 import styles from './audio-player.module.css';
 
-const progressKey = 'podcast-la-espera';
+type AudioSource = { src: string; type: string };
+
+type AudioPlayerProps = {
+  // Ordered by preference: the browser takes the first format it can decode.
+  sources: readonly AudioSource[];
+  // Device-local storage key, so each episode keeps its own position.
+  progressKey: string;
+  label: string;
+};
+
 function clock(seconds: number) {
   const safe = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
   return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
 }
 
-export function AudioPlayer() {
+export function AudioPlayer({ sources, progressKey, label }: AudioPlayerProps) {
   const audio = useRef<HTMLAudioElement>(null);
   const restored = useRef(false);
   const [enhanced, setEnhanced] = useState(false);
@@ -61,21 +70,22 @@ export function AudioPlayer() {
     setError('');
     setBusy(true);
     try { await media.play(); }
-    catch { setError('No se pudo reproducir el audio. Intenta de nuevo o descarga la muestra.'); }
+    catch { setError('No se pudo reproducir el audio. Intenta de nuevo o descarga el archivo.'); }
     finally { setBusy(false); }
   }
 
   return <div className={styles.player}>
-    <audio ref={audio} controls={!enhanced} preload="metadata" src="/demo/podcast-demo.wav" aria-label="Podcast de demostración: La espera"
+    <audio ref={audio} controls={!enhanced} preload="metadata" aria-label={label}
       onLoadedMetadata={metadata} onDurationChange={metadata} onTimeUpdate={syncPosition}
       onPlay={() => { setPlaying(true); setError(''); }}
       onPlaying={() => setBusy(false)} onWaiting={() => setBusy(true)} onCanPlay={() => setBusy(false)}
       onPause={() => { setPlaying(false); setBusy(false); syncPosition(); }}
       onEnded={() => { setPlaying(false); setBusy(false); seek(0); writeProgress(progressKey, 0); }}
-      onError={() => { setPlaying(false); setBusy(false); setError('No se pudo cargar el audio. Puedes descargar la muestra o leer la transcripción.'); }}
+      onError={() => { setPlaying(false); setBusy(false); setError('No se pudo cargar el audio. Puedes descargar el archivo o volver a intentarlo.'); }}
       onVolumeChange={() => { if (audio.current) { setVolume(audio.current.volume); setMuted(audio.current.muted); } }}
       onRateChange={() => { if (audio.current) setRate(audio.current.playbackRate); }}>
-      Tu navegador no admite audio. Usa el enlace de descarga o lee la transcripción.
+      {sources.map(source => <source key={source.src} src={source.src} type={source.type} />)}
+      Tu navegador no admite audio. Usa el enlace de descarga.
     </audio>
     {enhanced && <div className={styles.controls} aria-label="Reproductor de audio">
       <div className={styles.transport}>

@@ -1,9 +1,11 @@
 import Image from 'next/image';
 import { Documentary } from '@/components/video-player';
 import { ComicCover, ComicReader } from '@/components/comic-reader';
-import { DemoPodcast } from '@/components/demo-media';
+import { PodcastEpisode } from '@/components/podcast-episode';
 import { GameEmbed } from '@/components/game-embed';
-import { comingSoonLabel, documentary, editorial, isComingSoon, readingMinutes, readingNotes, sections, timelineNotes } from '@/content/editorial';
+import { comingSoonLabel, documentary, isComingSoon, sections, timelineNotes } from '@/content/editorial';
+import { podcastEpisode } from '@/content/podcast';
+import { readingMinutes, reportajeEscrito } from '@/content/reportaje-escrito';
 import { demoTeam } from '@/content/demo';
 
 function Photo({ name, alt }: { name: string; alt: string }) {
@@ -28,10 +30,10 @@ export function SectionContent({ section }: { section: string }) {
         </div>  
         <ComicCover />
       </section>),
-    // Gated by comingSoonFormats: this block stays so the podcast can be reactivated by one string.
+    // The gate stays available: this block renders as soon as the format is published.
     podcast: (<section id="podcast" className="section podcast deep" aria-labelledby="podcast-title">
         <div className="podcast-art" data-reveal><Photo name="procedimiento" alt="Detalle del trabajo del personal durante una extracción" /><span>La investigación<br />también se escucha.</span></div>
-        <div className="podcast-copy"><h2 id="podcast-title" data-reveal>Escuchar para entender</h2><p data-reveal>Una narración que acompaña el relato ilustrado. Escucha, pausa o sigue la historia con su transcripción.</p><DemoPodcast /></div>
+        <div className="podcast-copy"><h2 id="podcast-title" data-reveal>Escuchar para entender</h2><p className="status">Entrevista · {podcastEpisode.duration}</p><PodcastEpisode /></div>
       </section>),
     participa: (<section id="participa" className="section participation-game light" aria-labelledby="game-title">
         <div className="game-head"><h2 id="game-title" data-reveal>Pulso Piura</h2></div>
@@ -39,12 +41,13 @@ export function SectionContent({ section }: { section: string }) {
       </section>),
     cronologia: (<section id="cronologia" className="section timeline dark" aria-labelledby="timeline-title">
         <div className="section-intro"><h2 id="timeline-title" data-reveal>Una historia en pasos</h2><p data-reveal>Diecisiete hitos de la historia de la transfusión y la donación de sangre, en el mundo y en el Perú.</p></div>
-        <div className="timeline-layout"><ol className="demo-timeline">{timelineNotes.map(item => <li className="demo-timeline-item" key={item.label} data-reveal="row"><h3>{item.title}</h3><p className="timeline-date">{item.label}</p><p>{item.text}</p></li>)}</ol><figure data-reveal="media"><Photo name="donacion" alt="Una bolsa de sangre se encuentra en el equipo de extracción" /><figcaption>Fotografía proporcionada. Autoría y fecha pendientes.</figcaption></figure></div>
+        <div className="timeline-layout"><ol className="demo-timeline">{timelineNotes.map(item => <li className="demo-timeline-item" key={item.label} data-reveal="row"><h3>{item.title}</h3><p className="timeline-date">{item.label}</p><p>{item.text}</p></li>)}</ol><figure data-reveal="media"><Photo name="donacion" alt="Una bolsa de sangre se encuentra en el equipo de extracción" /><figcaption>Una unidad de sangre en el equipo de extracción.</figcaption></figure></div>
       </section>),
-    // Gated by comingSoonFormats: this block stays so the written report can be reactivated by one string.
     lectura: (<section id="lectura" className="section written light" aria-labelledby="written-title">
-        <div className="article-opening"><h2 id="written-title" data-reveal>Detrás de la urgencia</h2><p className="article-lead" data-reveal>{editorial.lead}</p></div>
-        <div className="article-grid"><aside><p>Lectura del planteamiento</p><p>{readingMinutes} min de lectura estimada. Autoría y fecha pendientes.</p><nav className="article-index" aria-label="Índice del relato">{readingNotes.map((item, index) => <a href={`#demo-article-${index}`} key={item.title}>{item.title}</a>)}</nav></aside><article>{readingNotes.map((item, index) => <div key={item.title} id={`demo-article-${index}`} className="demo-article-part"><h3>{item.title}</h3><p>{item.text}</p>{index === 1 && <figure data-reveal="media"><Photo name="reserva" alt="Bolsa de sangre en una bandeja del equipo de extracción" /><figcaption>Fotografía proporcionada. Crédito pendiente.</figcaption></figure>}</div>)}<a className="text-link" href="/reportaje">Ver el reportaje original</a></article></div>
+        <div className="article-opening"><h2 id="written-title" data-reveal>{reportajeEscrito.title}</h2><p className="article-lead" data-reveal>{reportajeEscrito.deck}</p></div>
+        <div className="article-grid"><aside><p>Reportaje escrito</p><nav className="article-index" aria-label="Índice del reportaje">{reportajeEscrito.sections.map((part, index) => <a href={`#reportaje-${index}`} key={part.heading}>{part.heading}</a>)}</nav></aside><article>{reportajeEscrito.lead.map((paragraph, index) => index === 0
+          ? <p key={paragraph}><strong>{reportajeEscrito.dateline}.</strong> {paragraph}</p>
+          : <p key={paragraph}>{paragraph}</p>)}<figure data-reveal="media"><Image src={`/media/${reportajeEscrito.leadPhoto.src}.webp`} alt={reportajeEscrito.leadPhoto.alt} width={1600} height={986} sizes="(max-width: 700px) 100vw, 62ch" className="editorial-photo" /><figcaption>{reportajeEscrito.leadPhoto.caption}</figcaption></figure>{reportajeEscrito.sections.map((part, index) => <div key={part.heading} id={`reportaje-${index}`} className="article-part"><h3>{part.heading}</h3>{part.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}{part.photo && <figure data-reveal="media"><Image src={`/media/${part.photo.src}.webp`} alt={part.photo.alt} width={1600} height={899} sizes="(max-width: 700px) 100vw, 62ch" className="editorial-photo" /><figcaption>{part.photo.caption}</figcaption></figure>}</div>)}<a className="text-link" href="/reportaje">Ver el reportaje original</a></article></div>
       </section>),
     equipo: (<section id="equipo" className="section team light" aria-labelledby="team-title">
         <div className="section-intro"><h2 id="team-title" data-reveal>Sobre nosotros</h2><p data-reveal>El equipo detrás de este proyecto.</p></div>

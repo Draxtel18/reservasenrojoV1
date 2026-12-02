@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es" className={montserrat.variable}><body>
+  return <html lang="es" className={montserrat.variable} data-scroll-behavior="smooth"><body>
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
     <Navigation /><Motion />{children}<Footer />
   </body></html>;

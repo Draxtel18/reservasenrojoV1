@@ -1,22 +1,3 @@
-import podcast from './demo-podcast.json';
-export { podcast }
-
-export const demoTimeline = [
-  { label: 'Jornada 01', title: 'El punto de partida', text: 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.' },
-  { label: 'Jornada 02', title: 'Poner nombre a las dudas', text: 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.' },
-  { label: 'Jornada 03', title: 'Escuchar con tiempo', text: 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.' },
-  { label: 'Jornada 04', title: 'Ordenar la historia', text: 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.' },
-  { label: 'Jornada 05', title: 'Abrir la conversación', text: 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.' },
-];
-
-export const demoArticle = [
-  { title: 'Una libreta en la espera', text: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum." },
-  { title: 'Preguntar también es avanzar', text: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum." },
-  { title: 'El tiempo de escuchar', text: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum." },
-  { title: 'Una historia que se comparte', text: 'Al llegar a casa, los personajes conversan con una amiga. Comparten lo que sintieron, no información privada de otras personas. La libreta permanece abierta sobre la mesa. Hay frases subrayadas, preguntas nuevas y algunas páginas en blanco. El final no ofrece una solución milagrosa ni una conclusión sobre el sistema de salud. Propone una imagen para cerrar la maqueta: tres personas que se dan tiempo para entenderse. El cómic y el audio de demostración recorren las mismas escenas desde lenguajes diferentes.' },
-  { title: 'Cómo leer esta maqueta', text: 'Todo el relato anterior es contenido de muestra. Sus personajes, diálogos y jornadas fueron creados para probar el diseño editorial y la navegación. No hay cifras, testimonios ni documentos que puedan citarse como hallazgos de una investigación. El reportaje y las fotografías proporcionadas para Reservas en rojo se conservan por separado. Antes de una publicación real, este texto debe reemplazarse por el reportaje contrastado, sus fuentes, sus créditos y la revisión editorial correspondiente. La demostración permite probar el formato sin simular que esa verificación ya ocurrió.' },
-];
-
 export const demoTeam = [
   { name: 'Favio Palacios', role: 'Coordinación editorial', bio: 'Organiza el recorrido narrativo y conecta los formatos.' },
   { name: 'Alessandro Juarez', role: 'Investigación de muestra', bio: 'Ordena las preguntas y las notas.' },

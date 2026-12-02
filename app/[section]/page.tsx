@@ -36,12 +36,38 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
     </div>
     <SectionContent section={section} />
     {section === 'reportaje' && <section className="section film-gallery light" aria-labelledby="gallery-title">
-      <div className="section-intro"><h2 id="gallery-title" data-reveal="text">Registro fotográfico</h2><p data-reveal="text">Imágenes proporcionadas para el proyecto. Autoría y fechas pendientes de confirmación.</p></div>
-      <div className="film-photos">{[
-        ['procedimiento', 'Personal sanitario y material de extracción.'],
-        ['prueba', 'Prueba realizada en el dedo de una persona.'],
-        ['donacion', 'Bolsa de sangre en el equipo de extracción.'],
-      ].map(([name, caption]) => <figure key={name} data-reveal="media"><Image src={`/media/${name}.webp`} alt={caption} width={1366} height={768} sizes="(max-width: 700px) 100vw, 50vw" /><figcaption data-reveal="row">{caption}</figcaption></figure>)}</div>
+      <div className="section-intro"><h2 id="gallery-title" data-reveal="text">Registro fotográfico</h2><p data-reveal="text">La campaña de donación de sangre que organizó el equipo de Reservas en rojo, registrada durante la jornada.</p></div>
+      <div className="film-photos">{[{
+        name: 'campana-voluntario',
+        width: 1600,
+        height: 2400,
+        alt: 'Un participante sostiene el volante del proyecto frente a la carpa de la jornada.',
+        caption: 'Un participante sostiene el volante con los datos de la investigación.',
+      }, {
+        name: 'campana-carpa',
+        width: 1920,
+        height: 1080,
+        alt: 'Público y personal de salud reunidos bajo la carpa de la jornada de donación.',
+        caption: 'La jornada de donación del equipo, bajo la carpa instalada para recibir a los donantes.',
+      }, {
+        name: 'campana-equipo',
+        width: 1920,
+        height: 1080,
+        alt: 'Integrantes del equipo revisan el registro de participantes en una computadora portátil.',
+        caption: 'El equipo de Reservas en rojo durante el registro de los participantes.',
+      }, {
+        name: 'campana-espera',
+        width: 1920,
+        height: 1280,
+        alt: 'Personas en fila esperan su turno bajo la carpa, junto a sillas y mesas de atención.',
+        caption: 'Personas en espera para ser atendidas en la jornada.',
+      }, {
+        name: 'campana-calcomania',
+        width: 1920,
+        height: 1280,
+        alt: 'Dos manos sostienen una calcomanía redonda con el nombre Reservas en rojo.',
+        caption: 'Calcomanías con el nombre del proyecto repartidas durante la jornada.',
+      }].map(photo => <figure key={photo.name} data-reveal="media"><Image src={`/media/${photo.name}.webp`} alt={photo.alt} width={photo.width} height={photo.height} quality={85} sizes="(max-width: 700px) 100vw, 50vw" /><figcaption data-reveal="row">{photo.caption}</figcaption></figure>)}</div>
     </section>}
     <nav className="chapter-navigation" aria-label="Continuar la investigación">
       <Link href="/">Volver a la portada</Link>
