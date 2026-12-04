@@ -21,19 +21,23 @@ test('comic demo can be read, navigated and closed with focus restored', async (
   await expect(trigger).toBeFocused();
 });
 
-// The episode is a real interview, so it must be reachable and playable.
-test('podcast episode is the real interview with playable audio', async ({ page }) => {
+// The episodes are real interviews, so both must be reachable and playable.
+test('podcast episodes are the real interviews with playable audio', async ({ page }) => {
   await page.goto('/podcast');
   await expect(page.locator('#podcast')).toContainText('Waldi Requena');
+  await expect(page.locator('#podcast')).toContainText('Alberto Mozo');
   const audio = page.locator('audio');
-  await expect(audio).toHaveCount(1);
-  await expect(audio).not.toHaveAttribute('autoplay');
-  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).duration)).toBeGreaterThan(200);
-  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).duration)).toBeLessThan(260);
-  expect(await audio.evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
-  await audio.evaluate(async element => { const player = element as HTMLAudioElement; player.muted = true; await player.play(); });
-  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(.1);
-  await audio.evaluate(element => (element as HTMLAudioElement).pause());
+  await expect(audio).toHaveCount(2);
+  await expect(audio.first()).toHaveAttribute('aria-label', 'Conversamos con el sociólogo Waldi Requena');
+  await expect(audio.nth(1)).toHaveAttribute('aria-label', 'Conversamos con anciano de los Testigos de Jehová, Alberto Mozo');
+  await expect(audio.first()).not.toHaveAttribute('autoplay');
+  await expect.poll(() => audio.first().evaluate(element => (element as HTMLAudioElement).duration)).toBeGreaterThan(200);
+  await expect.poll(() => audio.first().evaluate(element => (element as HTMLAudioElement).duration)).toBeLessThan(260);
+  await expect.poll(() => audio.nth(1).evaluate(element => (element as HTMLAudioElement).duration), { timeout: 20000 }).toBeGreaterThan(360);
+  expect(await audio.first().evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
+  await audio.first().evaluate(async element => { const player = element as HTMLAudioElement; player.muted = true; await player.play(); });
+  await expect.poll(() => audio.first().evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(.1);
+  await audio.first().evaluate(element => (element as HTMLAudioElement).pause());
   await expect(page.locator('body')).not.toContainText('sintética');
 });
 

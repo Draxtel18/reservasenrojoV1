@@ -1,10 +1,10 @@
 import Image from 'next/image';
 import { Documentary } from '@/components/video-player';
 import { ComicCover, ComicReader } from '@/components/comic-reader';
-import { PodcastEpisode } from '@/components/podcast-episode';
+import { PodcastEpisodes } from '@/components/podcast-episode';
 import { GameEmbed } from '@/components/game-embed';
 import { comingSoonLabel, documentary, isComingSoon, sections, timelineNotes } from '@/content/editorial';
-import { podcastEpisode } from '@/content/podcast';
+import { podcastEpisodes } from '@/content/podcast';
 import { readingMinutes, reportajeEscrito } from '@/content/reportaje-escrito';
 import { demoTeam } from '@/content/demo';
 
@@ -33,7 +33,7 @@ export function SectionContent({ section }: { section: string }) {
     // The gate stays available: this block renders as soon as the format is published.
     podcast: (<section id="podcast" className="section podcast deep" aria-labelledby="podcast-title">
         <div className="podcast-art" data-reveal><Photo name="procedimiento" alt="Detalle del trabajo del personal durante una extracción" /><span>La investigación<br />también se escucha.</span></div>
-        <div className="podcast-copy"><h2 id="podcast-title" data-reveal>Escuchar para entender</h2><p className="status">Entrevista · {podcastEpisode.duration}</p><PodcastEpisode /></div>
+        <div className="podcast-copy"><h2 id="podcast-title" data-reveal>Escuchar para entender</h2><p className="status">Entrevistas · {podcastEpisodes.length} episodios</p><PodcastEpisodes /></div>
       </section>),
     participa: (<section id="participa" className="section participation-game light" aria-labelledby="game-title">
         <div className="game-head"><h2 id="game-title" data-reveal>Pulso Piura</h2></div>

@@ -2,6 +2,7 @@ import { test, expect, Page } from '@playwright/test';
 
 const comicKey = 'reservas:progress:v1:comic-los-vampiros';
 const audioKey = 'reservas:progress:v1:podcast-waldi-requena';
+const secondAudioKey = 'reservas:progress:v1:podcast-alberto-mozo';
 async function swipe(page: Page, dx: number, dy: number, touches = 1) {
   await page.locator('[data-comic-body]').evaluate((element, gesture) => {
     const points = Array.from({ length: gesture.touches }, (_, identifier) => new Touch({ identifier, target: element, clientX: 250, clientY: 200 }));
@@ -100,33 +101,75 @@ test('comic clamps corrupt progress and survives blocked storage', async ({ page
 test('custom podcast controls use real audio events and resume without autoplay', async ({ page }, testInfo) => {
   await page.goto('/podcast');
   const audio = page.locator('audio').first();
+  const player = page.locator('[aria-label="Reproductor de audio"]').first();
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeGreaterThan(200);
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeLessThan(260);
   expect(await audio.evaluate(e => (e as HTMLAudioElement).paused)).toBe(true);
-  await page.getByRole('button', { name: 'Reproducir audio', exact: true }).click();
+  await player.getByRole('button', { name: 'Reproducir audio', exact: true }).click();
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).currentTime)).toBeGreaterThan(.1);
-  await page.getByRole('button', { name: 'Pausar audio', exact: true }).click();
+  await player.getByRole('button', { name: 'Pausar audio', exact: true }).click();
   expect(await audio.evaluate(e => (e as HTMLAudioElement).paused)).toBe(true);
-  await page.getByLabel('Velocidad del audio').selectOption('1.5');
+  await player.getByLabel('Velocidad del audio').selectOption('1.5');
   expect(await audio.evaluate(e => (e as HTMLAudioElement).playbackRate)).toBe(1.5);
-  await page.getByRole('slider', { name: 'Posición del audio', exact: true }).fill('30');
-  await page.getByRole('button', { name: 'Avanzar 15 segundos', exact: true }).click();
+  await player.getByRole('slider', { name: 'Posición del audio', exact: true }).fill('30');
+  await player.getByRole('button', { name: 'Avanzar 15 segundos', exact: true }).click();
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).currentTime)).toBeCloseTo(45, 0);
-  await page.getByRole('button', { name: 'Retroceder 15 segundos', exact: true }).click();
+  await player.getByRole('button', { name: 'Retroceder 15 segundos', exact: true }).click();
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).currentTime), { timeout: 15000 }).toBeCloseTo(30, 0);
-  await page.getByRole('button', { name: 'Silenciar audio', exact: true }).click();
+  await player.getByRole('button', { name: 'Silenciar audio', exact: true }).click();
   expect(await audio.evaluate(e => (e as HTMLAudioElement).muted)).toBe(true);
-  await page.getByRole('slider', { name: 'Volumen del audio', exact: true }).fill('0.4');
+  await player.getByRole('slider', { name: 'Volumen del audio', exact: true }).fill('0.4');
   expect(await audio.evaluate(e => (e as HTMLAudioElement).volume)).toBe(.4);
   await page.reload();
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).currentTime), { timeout: 15000 }).toBeCloseTo(30, 0);
   expect(await audio.evaluate(e => (e as HTMLAudioElement).paused)).toBe(true);
-  await page.getByRole('button', { name: 'Volver al inicio del audio', exact: true }).click();
+  await player.getByRole('button', { name: 'Volver al inicio del audio', exact: true }).click();
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).currentTime)).toBe(0);
-  await page.getByRole('button', { name: 'Retroceder 15 segundos', exact: true }).click();
+  await player.getByRole('button', { name: 'Retroceder 15 segundos', exact: true }).click();
   expect(await audio.evaluate(e => (e as HTMLAudioElement).currentTime)).toBe(0);
-  await expect(page.getByRole('link', { name: /Descargar el audio/ })).toHaveAttribute('href', '/audio/entrevista-waldi-requena.mp3');
-  await page.locator('[aria-label="Reproductor de audio"]').screenshot({ path: testInfo.outputPath('podcast-controls.png') });
+  await expect(page.getByRole('link', { name: /Descargar el audio/ }).first()).toHaveAttribute('href', '/audio/entrevista-waldi-requena.mp3');
+  await player.screenshot({ path: testInfo.outputPath('podcast-controls.png') });
+});
+
+// Episode 2 ships with its own player, its own download and its own saved position.
+test('podcast lists both episodes in order with independent playback progress', async ({ page }, testInfo) => {
+  await page.goto('/podcast');
+  const section = page.locator('#podcast');
+  const episodes = section.locator('.episode-list > li');
+  await expect(episodes).toHaveCount(2);
+  await expect(section.locator('.status')).toHaveText('Entrevistas · 2 episodios');
+  const metas = section.locator('.episode-meta');
+  await expect(metas).toHaveCount(2);
+  await expect(metas.nth(0)).toHaveText('Episodio 1 · 3:49');
+  await expect(metas.nth(1)).toHaveText('Episodio 2 · 6:28');
+  await expect(episodes.nth(0).getByRole('heading', { level: 3 })).toHaveText('Conversamos con el sociólogo Waldi Requena');
+  await expect(episodes.nth(1).getByRole('heading', { level: 3 })).toHaveText('Conversamos con anciano de los Testigos de Jehová, Alberto Mozo');
+  await expect(section.getByText('Escucha la entrevista completa.', { exact: false })).toHaveCount(2);
+  const audio = section.locator('audio');
+  await expect(audio).toHaveCount(2);
+  await expect(audio.nth(0)).toHaveAttribute('aria-label', 'Conversamos con el sociólogo Waldi Requena');
+  await expect(audio.nth(1)).toHaveAttribute('aria-label', 'Conversamos con anciano de los Testigos de Jehová, Alberto Mozo');
+  const downloads = section.getByRole('link', { name: /Descargar el audio/ });
+  await expect(downloads).toHaveCount(2);
+  await expect(downloads.nth(0)).toHaveAttribute('href', '/audio/entrevista-waldi-requena.mp3');
+  await expect(downloads.nth(1)).toHaveAttribute('href', '/audio/entrevista-alberto-mozo.mp3');
+  await expect(downloads.nth(1)).toHaveAttribute('download', '');
+  await expect.poll(() => audio.nth(1).evaluate(e => (e as HTMLAudioElement).duration), { timeout: 20000 }).toBeGreaterThan(360);
+
+  // The longer interview keeps a separate saved position and leaves episode 1 untouched.
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ position: 5 })), audioKey);
+  await page.reload();
+  const player = section.locator('[aria-label="Reproductor de audio"]').nth(1);
+  const slider = player.getByRole('slider', { name: 'Posición del audio', exact: true });
+  await expect(slider).toBeEnabled({ timeout: 20000 });
+  await slider.fill('60');
+  await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '{"position":0}').position, secondAudioKey)).toBeCloseTo(60, 0);
+  const firstSaved = await page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '{"position":5}').position, audioKey);
+  expect(firstSaved).toBeCloseTo(5, 0);
+  await page.screenshot({ path: testInfo.outputPath('podcast-episodes.png'), fullPage: true });
+  await page.reload();
+  await expect.poll(() => section.locator('audio').nth(1).evaluate(e => (e as HTMLAudioElement).currentTime), { timeout: 20000 }).toBeCloseTo(60, 0);
+  await expect.poll(() => section.locator('audio').nth(0).evaluate(e => (e as HTMLAudioElement).currentTime), { timeout: 20000 }).toBeCloseTo(5, 0);
 });
 
 test('audio error and ended events reset honestly without overwriting comic', async ({ page }) => {
@@ -141,7 +184,7 @@ test('audio error and ended events reset honestly without overwriting comic', as
   await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key)!).position, audioKey)).toBe(0);
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).position, comicKey)).toBe(1);
   await audio.evaluate(e => e.dispatchEvent(new Event('error')));
-  await expect(page.locator('[aria-label="Reproductor de audio"]').getByRole('alert')).toContainText('No se pudo');
+  await expect(page.locator('[aria-label="Reproductor de audio"]').first().getByRole('alert')).toContainText('No se pudo');
 });
 
 test('audio accepts malformed or blocked local storage without blocking playback', async ({ page }) => {
@@ -153,9 +196,10 @@ test('audio accepts malformed or blocked local storage without blocking playback
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeLessThan(260);
   expect(await audio.evaluate(e => (e as HTMLAudioElement).currentTime)).toBe(0);
   await page.evaluate(() => { Storage.prototype.getItem = () => { throw new Error('blocked'); }; Storage.prototype.setItem = () => { throw new Error('blocked'); }; });
-  await page.getByRole('button', { name: 'Reproducir audio', exact: true }).click();
+  const player = page.locator('[aria-label="Reproductor de audio"]').first();
+  await player.getByRole('button', { name: 'Reproducir audio', exact: true }).click();
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).currentTime)).toBeGreaterThan(.1);
-  await page.getByRole('button', { name: 'Pausar audio', exact: true }).click();
+  await player.getByRole('button', { name: 'Pausar audio', exact: true }).click();
 });
 
 test('audio rejection fixture and route cleanup do not leave playback behind', async ({ page }) => {
@@ -163,11 +207,12 @@ test('audio rejection fixture and route cleanup do not leave playback behind', a
   const audio = page.locator('audio').first();
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeGreaterThan(200);
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).duration)).toBeLessThan(260);
+  const player = page.locator('[aria-label="Reproductor de audio"]').first();
   await audio.evaluate(e => { (e as HTMLAudioElement).play = () => Promise.reject(new DOMException('Fixture denial', 'NotAllowedError')); });
-  await page.getByRole('button', { name: 'Reproducir audio', exact: true }).click();
-  await expect(page.locator('[aria-label="Reproductor de audio"]').getByRole('alert')).toContainText('No se pudo reproducir');
+  await player.getByRole('button', { name: 'Reproducir audio', exact: true }).click();
+  await expect(player.getByRole('alert')).toContainText('No se pudo reproducir');
   await page.reload();
-  await page.getByRole('button', { name: 'Reproducir audio', exact: true }).click();
+  await player.getByRole('button', { name: 'Reproducir audio', exact: true }).click();
   await expect.poll(() => audio.evaluate(e => (e as HTMLAudioElement).paused)).toBe(false);
   await audio.evaluate(e => { (window as unknown as { detachedAudio: HTMLAudioElement }).detachedAudio = e as HTMLAudioElement; });
   await page.locator('a[href="/"]').first().click();

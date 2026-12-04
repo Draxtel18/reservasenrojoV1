@@ -377,8 +377,13 @@ html[data-motion="enabled"] [data-motion-state="pending"] { opacity: 0; }
 .article-part p { line-height: 1.9; }
 .article-part figure { margin-top: 30px; }
 .article-part figure img { filter: grayscale(1); }
-.podcast-episode h3 { margin-top: 30px; }
-.podcast-episode > p { margin-top: 14px; font-size: 16px; }
+/* Episodes read as a numbered collection: one block per interview, separated by a rule that
+   follows the section's own palette instead of a generic divider. */
+.episode-list { list-style: none; margin: 26px 0 0; padding: 0; }
+.episode-list > li + li { margin-top: 44px; padding-top: 40px; border-top: 1px solid rgb(242 242 242 / .24); }
+.episode-meta { color: var(--pink); font-size: 13px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
+.podcast-episode h3 { margin-top: 12px; }
+.podcast-episode > p:not(.episode-meta) { margin-top: 14px; font-size: 16px; }
 .portrait-demo { display: block; width: 100%; height: auto; }
 .profile .profile-name { line-height: 1.4; letter-spacing: 0; }
 .profile .profile-bio { margin-top: 14px; font-size: 13px; line-height: 1.8; }
