@@ -86,6 +86,17 @@ section, #formatos { scroll-margin-top: 105px; }
 .podcast-art { position: relative; overflow: hidden; }
 .podcast-art img { filter: grayscale(1) brightness(.55); aspect-ratio: 1.2; object-fit: cover; }
 .podcast-art > span { position: absolute; bottom: 28px; left: 28px; font-size: var(--heading-size); font-weight: 700; line-height: 1.1; letter-spacing: -.04em; }
+/* The cover follows the episode list the way the reading index follows the article. The gate is
+   width only: gating on window height made the pin disappear whenever the usable viewport was
+   short (a laptop at 100% zoom), so the cover is capped to the room under the header instead.
+   align-self keeps the grid item from stretching, so the image can travel the whole row. */
+@media (min-width: 701px) {
+  .podcast { align-items: start; }
+  .podcast-art { position: sticky; top: 110px; align-self: start; aspect-ratio: 1.2; max-height: calc(100vh - 150px); }
+  /* The cover owns its ratio, so the cap crops the photo by covering the pinned box instead of
+     hiding its bottom edge: a percentage height alone would not resolve against max-height. */
+  .podcast-art img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+}
 .podcast-copy h2 + p { margin-top: 28px; }
 .podcast-copy .status { color: var(--pink); margin-top: 30px; }
 .podcast-copy .status + p { font-size: 16px; }
