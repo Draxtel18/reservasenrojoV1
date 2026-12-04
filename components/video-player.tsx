@@ -236,12 +236,12 @@ export function Documentary() {
       <button className={styles.restart} disabled={!ready} onClick={restart}>Reiniciar video desde el comienzo</button>
       <div className={styles.playerInfo}><p role="status">{status}</p><a href={`https://www.youtube.com/watch?v=${documentary.id}`} target="_blank" rel="noreferrer">Abrir en YouTube<span className="sr-only"> (otra pestaña)</span></a></div>
     </div>}
-    <section className={styles.accessibility} aria-labelledby="documentary-accessibility-title">
+    {/*<section className={styles.accessibility} aria-labelledby="documentary-accessibility-title">
       <h3 id="documentary-accessibility-title">Capítulos y transcripción</h3>
       {!documentaryAccessibility.reviewed ? <p>Pendientes de incorporar y revisar con el material original. No se publican textos ni marcas de tiempo sin validar.</p> : <>
         <nav aria-label="Capítulos del reportaje">{documentaryAccessibility.chapters.map((chapter, index, chapters) => <button key={chapter.start} disabled={!ready} onClick={() => seek(chapter.start)} aria-current={position >= chapter.start && position < (chapters[index + 1]?.start ?? Infinity) ? 'true' : undefined}>{clock(chapter.start)} · {chapter.title}</button>)}</nav>
         <ol>{documentaryAccessibility.transcript.map(cue => <li key={cue.start}><button disabled={!ready} onClick={() => seek(cue.start)}>{clock(cue.start)} · {cue.text}</button></li>)}</ol>
       </>}
-    </section>
+    </section>*/}
   </div>;
 }
