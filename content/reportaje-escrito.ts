@@ -56,6 +56,11 @@ export const reportajeEscrito: {
         'Karol Carlos Coronado, responsable del banco de sangre del establecimiento I-4 de Castilla, señala que estos servicios no cuentan con una asignación presupuestal específica. Para cubrir sus necesidades, deben recurrir a recursos provenientes de otros programas que sí tienen un presupuesto establecido. Esta situación dificulta la adquisición de reactivos, cuyos costos son elevados debido a que se utilizan metodologías especializadas para garantizar que la sangre se encuentre en condiciones adecuadas.',
         'La falta de recursos también limita la posibilidad de desarrollar campañas permanentes de sensibilización y captación de donantes. Sin presupuesto suficiente para difundir información, organizar jornadas o acercarse a nuevos sectores de la población, los bancos de sangre encuentran mayores dificultades para promover una cultura de donación voluntaria.',
       ],
+      photo: {
+        src: 'campana-donante',
+        alt: 'Foto la mano de un donante que aprieta una pelota roja sobre el sillón de donación, con la vía de extracción conectada al brazo.',
+        caption: 'La mano del donante durante la extracción.',
+      },
     },
     {
       heading: 'De la urgencia a la prevención',
