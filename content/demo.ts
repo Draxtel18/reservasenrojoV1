@@ -14,7 +14,6 @@ export const demoTeam: TeamMember[] = [
   { name: 'Katia Ramos', role: 'Diseño de gamificación. Lideró la creación de las dinámicas lúdicas e interactivas integradas en las distintas plataformas del equipo.' },
   { name: 'Alicia Maldonado', photo: 'alicia-maldonado', role: 'Desarrollo web y cronología. Coordinó la arquitectura de la plataforma digital, la línea de tiempo interactiva y la integración multimedia del proyecto.' },
   { name: 'Gabriele Ludeña', photo: 'gabriele-ludena', role: 'Contenido digital y redes sociales. Lideró la estrategia en TikTok y Facebook, traduciendo la investigación colectiva en piezas de concientización.' },
-  { name: 'Daniel Mena', role: 'Diseño de información', bio: 'Organiza la cronología y los elementos de lectura.' },
   { name: 'Liliana Peña', photo: 'liliana-pena', role: 'Producción de podcast y contenido sonoro. Coordinó la realización, entrevistas y el formato sonoro que amplifica los testimonios del reportaje.' },
   { name: 'Diego Lachira', photo: 'diego-lachira', role: 'Identidad visual y cómic narrativo. Lideró el diseño gráfico, el logotipo y la narrativa ilustrada que expande visualmente la historia del proyecto.' },
 ];
