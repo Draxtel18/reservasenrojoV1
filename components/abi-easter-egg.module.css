@@ -67,6 +67,16 @@
   max-width: 560px;
 }
 
+/* Keeps drifting petals from muddying the copy without freezing them. */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: -8% -20%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(13, 13, 13, .5), rgba(13, 13, 13, .28) 62%, transparent 100%);
+}
+
 .kicker {
   font-size: 11px;
   font-weight: 600;
@@ -178,20 +188,12 @@
   .frame { width: clamp(190px, 62vw, 240px); }
 }
 
+/* The decorations are the whole point of this page, so the system preference
+   slows them down instead of freezing them. */
 @media (prefers-reduced-motion: reduce) {
-  .particle,
-  .glow,
-  .kicker,
-  .title,
-  .frame,
-  .line,
-  .back {
-    animation: none;
-  }
-
-  .particle {
-    top: auto;
-    bottom: var(--y);
-    opacity: .3;
-  }
+  .rose { animation-duration: calc(var(--duration) * 1.35); }
+  .heart { animation-duration: calc(var(--duration) * 1.45); }
+  .glow { animation-duration: 10s; }
+  .frame { animation-duration: 1s, 10s; }
+  .particle { opacity: var(--opacity); }
 }

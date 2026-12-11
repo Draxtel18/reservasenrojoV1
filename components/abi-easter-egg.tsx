@@ -2,10 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import styles from './alicia-easter-egg.module.css';
+import styles from './abi-easter-egg.module.css';
 
 /*
- * Hidden celebration page for /equipo/alicia.
+ * Hidden celebration page for /equipo/abi.
  * The scattered petals and hearts are generated from a fixed seed so the server
  * render and the client hydration produce the same positions.
  */
@@ -36,7 +36,6 @@ const round = (value: number) => Math.round(value * 100) / 100;
 function scatter(random: () => number, minSize: number, maxSize: number, minDuration: number, maxDuration: number) {
   return {
     '--x': `${round(random() * 96)}%`,
-    '--y': `${round(4 + random() * 88)}%`,
     '--size': `${round(minSize + random() * (maxSize - minSize))}px`,
     '--duration': `${round(minDuration + random() * (maxDuration - minDuration))}s`,
     '--delay': `${round(-random() * (maxDuration * 2))}s`,
@@ -76,7 +75,7 @@ function Heart() {
   </svg>;
 }
 
-export function AliciaEasterEgg() {
+export function AbiEasterEgg() {
   return <main id="contenido" className={styles.page}>
     <div className={styles.garden} data-garden aria-hidden="true">
       {petals.map((petal, index) => <span key={`rose-${index}`} data-rose className={`${styles.particle} ${styles.rose}`}
@@ -95,9 +94,8 @@ export function AliciaEasterEgg() {
           sizes="(max-width: 700px) 62vw, 306px" quality={85} priority />
       </figure>
 
-      <h1 className={styles.title} tabIndex={-1}>Alicia</h1>
-      <p className={styles.line}>Esta página no aparece en ningún menú. Solo alguien que te busca
-        podía llegar hasta acá.</p>
+      <h1 className={styles.title} tabIndex={-1}>abisita</h1>
+      <p className={styles.line}>esta pagina solo esta disponible para la papita mas linda de todo todito el universo</p>
       <Link className={styles.back} href="/equipo">← Volver al equipo</Link>
     </div>
   </main>;

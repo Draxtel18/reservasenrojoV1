@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { AliciaEasterEgg } from '@/components/alicia-easter-egg';
+import { AbiEasterEgg } from '@/components/abi-easter-egg';
 
 export const metadata: Metadata = {
-  title: 'Alicia | Reservas en rojo',
+  title: 'abisita | Reservas en rojo',
   description: 'Un secreto escondido dentro de Reservas en rojo.',
   robots: { index: false, follow: false },
 };
 
-export default function AliciaPage() {
-  return <AliciaEasterEgg />;
+export default function AbiPage() {
+  return <AbiEasterEgg />;
 }

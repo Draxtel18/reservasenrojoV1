@@ -1,9 +1,24 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
-test('the hidden alicia page greets her with roses, hearts and her portrait', async ({ page }) => {
-  const response = await page.goto('/equipo/alicia');
+type Particle = { name: string; duration: string; playState: string };
+
+// In dev, Next injects the CSS module after hydration, so the first paint can
+// briefly report `animation-name: none`. Poll instead of reading once.
+const readParticles = (page: Page) => page
+  .locator('[data-rose], [data-heart]')
+  .evaluateAll(elements => elements.map(element => {
+    const style = getComputedStyle(element);
+    return { name: style.animationName, duration: style.animationDuration, playState: style.animationPlayState };
+  }));
+
+const allMoving = (particles: Particle[]) => particles.length > 16 && particles.every(particle =>
+  particle.name !== 'none' && particle.duration !== '0s' && particle.playState === 'running');
+
+test('the hidden abi page greets her with roses, hearts and her portrait', async ({ page }) => {
+  const response = await page.goto('/equipo/abi');
   expect(response?.status()).toBe(200);
-  await expect(page.locator('h1')).toHaveText('Alicia');
+  await expect(page.locator('h1')).toHaveText('abisita');
+  await expect(page.getByText('esta pagina solo esta disponible para la papita mas linda de todo todito el universo')).toBeVisible();
 
   const portrait = page.getByRole('img', { name: 'Retrato de Alicia Maldonado' });
   await expect(portrait).toBeVisible();
@@ -21,20 +36,20 @@ test('the hidden alicia page greets her with roses, hearts and her portrait', as
   expect(await field.locator('[data-rose]').count()).toBeGreaterThan(8);
   expect(await field.locator('[data-heart]').count()).toBeGreaterThan(8);
 
-  const animated = await page.locator('[data-rose]').first().evaluate(element => {
-    const style = getComputedStyle(element);
-    return { name: style.animationName, duration: style.animationDuration };
-  });
-  expect(animated.name).toContain('petalFall');
-  expect(animated.duration).not.toBe('0s');
+  await expect.poll(async () => (await readParticles(page)).every(particle => particle.name !== 'none')).toBe(true);
+});
+
+test('the decorations keep moving even when the system asks for reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/equipo/abi');
+  await expect.poll(async () => allMoving(await readParticles(page))).toBe(true);
 });
 
 test('the easter egg stays unlisted in the team section', async ({ page }) => {
   await page.goto('/equipo');
-  await expect(page.locator('a[href="/equipo/alicia"]')).toHaveCount(0);
   await expect(page.locator('a[href*="/equipo/"]')).toHaveCount(0);
 
-  await page.goto('/equipo/alicia');
+  await page.goto('/equipo/abi');
   await page.getByRole('link', { name: /Volver al equipo/i }).click();
   await expect(page).toHaveURL(/\/equipo$/);
 });
