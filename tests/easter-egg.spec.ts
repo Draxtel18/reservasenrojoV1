@@ -72,6 +72,33 @@ test('a personal snoopy file replaces the drawn dogs', async ({ page }) => {
   }
 });
 
+test('the soundtrack loads the official track only on request', async ({ page }) => {
+  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: '<html>fixture</html>' }));
+  const embeds: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/embed/')) embeds.push(request.url());
+  });
+
+  await page.goto('/equipo/abi');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  expect(embeds).toHaveLength(0);
+
+  const toggle = page.getByRole('button', { name: 'Escuchar Mi Deseo (en vivo) de Ca7riel & Paco Amoroso' });
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+
+  const frame = page.locator('[data-player] iframe');
+  await expect(frame).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/kAsrbCLGPGk\?/);
+  await expect(frame).toHaveAttribute('src', /autoplay=1/);
+  await expect(frame).toHaveAttribute('src', /loop=1&playlist=kAsrbCLGPGk/);
+  await expect(page.getByText('Mi Deseo (en vivo) · Ca7riel & Paco Amoroso')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Versión original/ }))
+    .toHaveAttribute('href', 'https://www.youtube.com/watch?v=FlO-W844Lc4');
+
+  await page.getByRole('button', { name: 'Cerrar el soundtrack' }).click();
+  await expect(page.locator('iframe')).toHaveCount(0);
+});
+
 test('the easter egg stays unlisted in the team section', async ({ page }) => {
   await page.goto('/equipo');
   await expect(page.locator('a[href*="/equipo/"]')).toHaveCount(0);
