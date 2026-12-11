@@ -8,6 +8,7 @@
   background: rgba(13, 13, 13, .9);
   box-shadow: 0 22px 60px -30px rgba(0, 0, 0, .9);
   backdrop-filter: blur(8px);
+  text-align: left;
   transition: opacity .35s ease, transform .35s ease;
 }
 

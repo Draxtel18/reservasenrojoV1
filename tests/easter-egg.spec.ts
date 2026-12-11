@@ -127,6 +127,9 @@ test('the easter egg stays unlisted in the team section', async ({ page }) => {
   await expect(page.locator('a[href*="/equipo/"]')).toHaveCount(0);
 
   await page.goto('/equipo/abi');
-  await page.getByRole('link', { name: /Volver al equipo/i }).click();
+  const back = page.getByRole('link', { name: /Volver al equipo/i });
+  // The link fades in on entry; wait for the entrance to settle before clicking.
+  await expect(back).toHaveCSS('opacity', '1');
+  await back.click();
   await expect(page).toHaveURL(/\/equipo$/);
 });
