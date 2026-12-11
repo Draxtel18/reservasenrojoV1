@@ -39,4 +39,16 @@ export const podcastEpisodes: readonly PodcastEpisodeData[] = [
       { src: '/audio/entrevista-alberto-mozo.mp3', type: 'audio/mpeg' },
     ],
   },
+  {
+    id: 'abogado-penal',
+    number: 3,
+    episodeTitle: 'Conversamos con abogado especialista en derecho penal y salud pública',
+    duration: '3:19',
+    progressKey: 'podcast-abogado-penal',
+    download: '/audio/entrevista-abogado-penal.mp3',
+    sources: [
+      { src: '/audio/entrevista-abogado-penal.webm', type: 'audio/webm; codecs=opus' },
+      { src: '/audio/entrevista-abogado-penal.mp3', type: 'audio/mpeg' },
+    ],
+  },
 ];

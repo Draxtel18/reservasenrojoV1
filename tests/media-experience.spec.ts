@@ -3,6 +3,7 @@ import { test, expect, Page } from '@playwright/test';
 const comicKey = 'reservas:progress:v1:comic-los-vampiros';
 const audioKey = 'reservas:progress:v1:podcast-waldi-requena';
 const secondAudioKey = 'reservas:progress:v1:podcast-alberto-mozo';
+const thirdAudioKey = 'reservas:progress:v1:podcast-abogado-penal';
 async function swipe(page: Page, dx: number, dy: number, touches = 1) {
   await page.locator('[data-comic-body]').evaluate((element, gesture) => {
     const points = Array.from({ length: gesture.touches }, (_, identifier) => new Touch({ identifier, target: element, clientX: 250, clientY: 200 }));
@@ -131,29 +132,34 @@ test('custom podcast controls use real audio events and resume without autoplay'
   await player.screenshot({ path: testInfo.outputPath('podcast-controls.png') });
 });
 
-// Episode 2 ships with its own player, its own download and its own saved position.
-test('podcast lists both episodes in order with independent playback progress', async ({ page }, testInfo) => {
+// Each episode ships with its own player, its own download and its own saved position.
+test('podcast lists three episodes in order with independent playback progress', async ({ page }, testInfo) => {
   await page.goto('/podcast');
   const section = page.locator('#podcast');
   const episodes = section.locator('.episode-list > li');
-  await expect(episodes).toHaveCount(2);
-  await expect(section.locator('.status')).toHaveText('Entrevistas · 2 episodios');
+  await expect(episodes).toHaveCount(3);
+  await expect(section.locator('.status')).toHaveText('Entrevistas · 3 episodios');
   const metas = section.locator('.episode-meta');
-  await expect(metas).toHaveCount(2);
+  await expect(metas).toHaveCount(3);
   await expect(metas.nth(0)).toHaveText('Episodio 1 · 3:49');
   await expect(metas.nth(1)).toHaveText('Episodio 2 · 6:28');
+  await expect(metas.nth(2)).toHaveText('Episodio 3 · 3:19');
   await expect(episodes.nth(0).getByRole('heading', { level: 3 })).toHaveText('Conversamos con el sociólogo Waldi Requena');
   await expect(episodes.nth(1).getByRole('heading', { level: 3 })).toHaveText('Conversamos con anciano de los Testigos de Jehová, Alberto Mozo');
-  await expect(section.getByText('Escucha la entrevista completa.', { exact: false })).toHaveCount(2);
+  await expect(episodes.nth(2).getByRole('heading', { level: 3 })).toHaveText('Conversamos con abogado especialista en derecho penal y salud pública');
+  await expect(section.getByText('Escucha la entrevista completa.', { exact: false })).toHaveCount(3);
   const audio = section.locator('audio');
-  await expect(audio).toHaveCount(2);
+  await expect(audio).toHaveCount(3);
   await expect(audio.nth(0)).toHaveAttribute('aria-label', 'Conversamos con el sociólogo Waldi Requena');
   await expect(audio.nth(1)).toHaveAttribute('aria-label', 'Conversamos con anciano de los Testigos de Jehová, Alberto Mozo');
+  await expect(audio.nth(2)).toHaveAttribute('aria-label', 'Conversamos con abogado especialista en derecho penal y salud pública');
   const downloads = section.getByRole('link', { name: /Descargar el audio/ });
-  await expect(downloads).toHaveCount(2);
+  await expect(downloads).toHaveCount(3);
   await expect(downloads.nth(0)).toHaveAttribute('href', '/audio/entrevista-waldi-requena.mp3');
   await expect(downloads.nth(1)).toHaveAttribute('href', '/audio/entrevista-alberto-mozo.mp3');
+  await expect(downloads.nth(2)).toHaveAttribute('href', '/audio/entrevista-abogado-penal.mp3');
   await expect(downloads.nth(1)).toHaveAttribute('download', '');
+  await expect(downloads.nth(2)).toHaveAttribute('download', '');
   await expect.poll(() => audio.nth(1).evaluate(e => (e as HTMLAudioElement).duration), { timeout: 20000 }).toBeGreaterThan(360);
 
   // The longer interview keeps a separate saved position and leaves episode 1 untouched.
@@ -166,9 +172,19 @@ test('podcast lists both episodes in order with independent playback progress', 
   await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '{"position":0}').position, secondAudioKey)).toBeCloseTo(60, 0);
   const firstSaved = await page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '{"position":5}').position, audioKey);
   expect(firstSaved).toBeCloseTo(5, 0);
+
+  // The third interview also keeps its own saved position and leaves the earlier keys untouched.
+  const thirdPlayer = section.locator('[aria-label="Reproductor de audio"]').nth(2);
+  const thirdSlider = thirdPlayer.getByRole('slider', { name: 'Posición del audio', exact: true });
+  await expect(thirdSlider).toBeEnabled({ timeout: 20000 });
+  await thirdSlider.fill('40');
+  await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '{"position":0}').position, thirdAudioKey)).toBeCloseTo(40, 0);
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '{"position":0}').position, secondAudioKey)).toBeCloseTo(60, 0);
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '{"position":0}').position, audioKey)).toBeCloseTo(5, 0);
   await page.screenshot({ path: testInfo.outputPath('podcast-episodes.png'), fullPage: true });
   await page.reload();
   await expect.poll(() => section.locator('audio').nth(1).evaluate(e => (e as HTMLAudioElement).currentTime), { timeout: 20000 }).toBeCloseTo(60, 0);
+  await expect.poll(() => section.locator('audio').nth(2).evaluate(e => (e as HTMLAudioElement).currentTime), { timeout: 20000 }).toBeCloseTo(40, 0);
   await expect.poll(() => section.locator('audio').nth(0).evaluate(e => (e as HTMLAudioElement).currentTime), { timeout: 20000 }).toBeCloseTo(5, 0);
 });
 

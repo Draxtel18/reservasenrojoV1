@@ -22,8 +22,10 @@ test('the podcast cover stays pinned while the episode list scrolls, and release
   await page.goto('/podcast');
   const cover = page.locator('.podcast-art');
   // The custom players hydrate after load and grow the row by their full control panel, so the
-  // geometry is only trustworthy once both are mounted.
-  await expect(page.locator('[aria-label="Reproductor de audio"]')).toHaveCount(2);
+  // geometry is only trustworthy once every episode has mounted one. Derived from the list, never
+  // hard-coded: the cover geometry must survive the collection growing.
+  const episodes = await page.locator('.episode-list > li').count();
+  await expect(page.locator('[aria-label="Reproductor de audio"]')).toHaveCount(episodes);
   // The reveal transition translates the page a few pixels, so nothing is measured until the
   // section's rect stops moving.
   const rowTop = () => page.evaluate(() => document.querySelector('.podcast-art')!.closest('section')!.getBoundingClientRect().top);
