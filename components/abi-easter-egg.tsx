@@ -80,12 +80,16 @@ function Heart() {
 
 function Snoopy() {
   return <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-    <circle cx="24" cy="20" r="12" fill="#fbf7f4" />
-    <ellipse cx="11.6" cy="17.6" rx="4.2" ry="9" fill="#161616" transform="rotate(-10 11.6 17.6)" />
-    <ellipse cx="36.4" cy="17.6" rx="4.2" ry="9" fill="#161616" transform="rotate(10 36.4 17.6)" />
-    <circle cx="19.6" cy="18" r="1.8" fill="#161616" />
-    <circle cx="28.4" cy="18" r="1.8" fill="#161616" />
-    <ellipse cx="24" cy="24.6" rx="2.9" ry="2.1" fill="#161616" />
+    <ellipse cx="11.2" cy="18.4" rx="3.6" ry="10.2" fill="#161616" transform="rotate(-8 11.2 18.4)" />
+    <ellipse cx="36.8" cy="18.4" rx="3.6" ry="10.2" fill="#161616" transform="rotate(8 36.8 18.4)" />
+    <circle cx="24" cy="17.5" r="11.6" fill="#fbf7f4" />
+    <circle cx="19.6" cy="16.6" r="1.75" fill="#161616" />
+    <circle cx="28.4" cy="16.6" r="1.75" fill="#161616" />
+    <ellipse cx="24" cy="21.8" rx="2.6" ry="1.9" fill="#161616" />
+    <path d="M24 43.6c-4.9-3.4-8.3-6.1-8.3-9.5a4.5 4.5 0 0 1 8.3-2.2 4.5 4.5 0 0 1 8.3 2.2c0 3.4-3.4 6.1-8.3 9.5Z"
+      fill="#f27983" />
+    <circle cx="15.4" cy="33.2" r="3.5" fill="#fbf7f4" />
+    <circle cx="32.6" cy="33.2" r="3.5" fill="#fbf7f4" />
   </svg>;
 }
 
@@ -111,7 +115,7 @@ export function AbiEasterEgg() {
       </figure>
 
       <h1 className={styles.title} tabIndex={-1}>abisita</h1>
-      <p className={styles.line}>esta pagina solo esta disponible para la papita mas linda de todo todito el universo</p>
+      <p className={styles.line}>esta pagina solo esta disponible para mi papita, la mas linda de todo todito el universo</p>
       <Link className={styles.back} href="/equipo">← Volver al equipo</Link>
     </div>
   </main>;
