@@ -72,30 +72,50 @@ test('a personal snoopy file replaces the drawn dogs', async ({ page }) => {
   }
 });
 
-test('the soundtrack is an audio-only Spotify embed inside the page flow', async ({ page }) => {
-  await page.route('https://open.spotify.com/**', route => route.fulfill({ contentType: 'text/html', body: '<html>fixture</html>' }));
+test('the soundtrack plays audio with the video surface hidden', async ({ page }) => {
+  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: '<html>fixture</html>' }));
+  // The player API reports playback; block it so the manual path is exercised.
+  await page.route('https://www.youtube.com/**', route => route.abort());
 
   await page.goto('/equipo/abi');
 
   const frame = page.locator('[data-player] iframe');
-  await expect(frame).toHaveAttribute('src', /^https:\/\/open\.spotify\.com\/embed\/track\/3nWoohHkz34xvQqCAiRftV/);
-  await expect(page.getByText('Mi Deseo · Paco Amoroso')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Abrir en Spotify/ }))
-    .toHaveAttribute('href', 'https://open.spotify.com/track/3nWoohHkz34xvQqCAiRftV');
+  await expect(frame).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/kAsrbCLGPGk\?/);
+  const params = new URL((await frame.getAttribute('src'))!).searchParams;
+  expect(params.get('autoplay')).toBe('1');
+  expect(params.get('loop')).toBe('1');
+  expect(params.get('playlist')).toBe('kAsrbCLGPGk');
+  expect(params.get('enablejsapi')).toBe('1');
+  expect(params.get('origin')).toBe('http://127.0.0.1:3000');
 
-  // The card lives in the flow and ends before the footer, so it can never cover it.
-  const placement = await page.evaluate(() => {
-    const card = document.querySelector('[data-player]')!;
-    const footer = document.querySelector('footer.footer')!;
-    const box = card.getBoundingClientRect();
-    const end = footer.getBoundingClientRect();
-    return {
-      position: getComputedStyle(card).position,
-      endsBeforeFooter: box.top + window.scrollY + box.height <= end.top + window.scrollY + 1,
-    };
+  // Only audio: the player keeps a real size for YouTube but its surface never shows.
+  const hidden = await frame.evaluate(element => {
+    const style = getComputedStyle(element);
+    const box = element.getBoundingClientRect();
+    return { opacity: style.opacity, width: Math.round(box.width), height: Math.round(box.height) };
   });
-  expect(placement.position).toBe('static');
-  expect(placement.endsBeforeFooter).toBe(true);
+  expect(hidden.opacity).toBe('0');
+  expect(hidden.width).toBeGreaterThanOrEqual(200);
+  expect(hidden.height).toBeGreaterThanOrEqual(110);
+
+  await expect(page.getByText('Mi Deseo (en vivo) · Ca7riel & Paco Amoroso')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Original/ }))
+    .toHaveAttribute('href', 'https://www.youtube.com/watch?v=FlO-W844Lc4');
+
+  // If the browser blocks the sound, one tap re-embeds the player inside the gesture.
+  const start = page.getByRole('button', { name: 'Reproducir Mi Deseo (en vivo)' });
+  await expect(start).toBeVisible();
+  await start.click();
+  await expect(page.locator('[data-player] iframe')).toHaveAttribute('src', /autoplay=1/);
+
+  // The card steps aside while the footer is on screen, so it never covers it.
+  const card = page.locator('[data-player]');
+  await expect(card).toHaveAttribute('data-tucked', 'false');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(card).toHaveAttribute('data-tucked', 'true');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(card).toHaveAttribute('data-tucked', 'false');
+  await expect(card).toHaveCSS('opacity', '1');
 
   await page.getByRole('button', { name: 'Quitar el soundtrack' }).click();
   await expect(page.locator('[data-player]')).toHaveCount(0);

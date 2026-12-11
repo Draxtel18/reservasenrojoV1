@@ -132,8 +132,9 @@ export function AbiEasterEgg({ customSnoopy }: { customSnoopy?: string }) {
 
       <h1 className={styles.title} tabIndex={-1}>abisita</h1>
       <p className={styles.line}>esta pagina solo esta disponible para mi papita, la mas linda de todo todito el universo</p>
-      <AbiSoundtrack />
       <Link className={styles.back} href="/equipo">← Volver al equipo</Link>
     </div>
+
+    <AbiSoundtrack />
   </main>;
 }
