@@ -72,31 +72,30 @@ test('a personal snoopy file replaces the drawn dogs', async ({ page }) => {
   }
 });
 
-test('the soundtrack tries to play on entry and keeps a manual start', async ({ page }) => {
-  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: '<html>fixture</html>' }));
-  // The player API is what reports autoplay state; block it so the fallback path is exercised.
-  await page.route('https://www.youtube.com/**', route => route.abort());
+test('the soundtrack is an audio-only Spotify embed inside the page flow', async ({ page }) => {
+  await page.route('https://open.spotify.com/**', route => route.fulfill({ contentType: 'text/html', body: '<html>fixture</html>' }));
 
   await page.goto('/equipo/abi');
 
   const frame = page.locator('[data-player] iframe');
-  await expect(frame).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/kAsrbCLGPGk\?/);
-  const params = new URL((await frame.getAttribute('src'))!).searchParams;
-  expect(params.get('autoplay')).toBe('1');
-  expect(params.get('loop')).toBe('1');
-  expect(params.get('playlist')).toBe('kAsrbCLGPGk');
-  expect(params.get('enablejsapi')).toBe('1');
-  expect(params.get('origin')).toBe('http://127.0.0.1:3000');
+  await expect(frame).toHaveAttribute('src', /^https:\/\/open\.spotify\.com\/embed\/track\/3nWoohHkz34xvQqCAiRftV/);
+  await expect(page.getByText('Mi Deseo · Paco Amoroso')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Abrir en Spotify/ }))
+    .toHaveAttribute('href', 'https://open.spotify.com/track/3nWoohHkz34xvQqCAiRftV');
 
-  await expect(page.getByText('Mi Deseo (en vivo) · Ca7riel & Paco Amoroso')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Versión original/ }))
-    .toHaveAttribute('href', 'https://www.youtube.com/watch?v=FlO-W844Lc4');
-
-  // If the browser blocks the sound, one tap re-embeds the player inside the gesture.
-  const start = page.getByRole('button', { name: 'Reproducir Mi Deseo (en vivo)' });
-  await expect(start).toBeVisible();
-  await start.click();
-  await expect(page.locator('[data-player] iframe')).toHaveAttribute('src', /autoplay=1/);
+  // The card lives in the flow and ends before the footer, so it can never cover it.
+  const placement = await page.evaluate(() => {
+    const card = document.querySelector('[data-player]')!;
+    const footer = document.querySelector('footer.footer')!;
+    const box = card.getBoundingClientRect();
+    const end = footer.getBoundingClientRect();
+    return {
+      position: getComputedStyle(card).position,
+      endsBeforeFooter: box.top + window.scrollY + box.height <= end.top + window.scrollY + 1,
+    };
+  });
+  expect(placement.position).toBe('static');
+  expect(placement.endsBeforeFooter).toBe(true);
 
   await page.getByRole('button', { name: 'Quitar el soundtrack' }).click();
   await expect(page.locator('[data-player]')).toHaveCount(0);
