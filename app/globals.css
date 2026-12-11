@@ -395,7 +395,10 @@ html[data-motion="enabled"] [data-motion-state="pending"] { opacity: 0; }
 .episode-meta { color: var(--pink); font-size: 13px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
 .podcast-episode h3 { margin-top: 12px; }
 .podcast-episode > p:not(.episode-meta) { margin-top: 14px; font-size: 16px; }
+.portrait-photo { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #e4e4e4; }
+.portrait-fallback { display: block; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; background: #e4e4e4; }
 .portrait-demo { display: block; width: 100%; height: auto; }
+.portrait-fallback .portrait-demo { height: 100%; }
 .profile .profile-name { line-height: 1.4; letter-spacing: 0; }
 .profile .profile-bio { margin-top: 14px; font-size: 13px; line-height: 1.8; }
 .profile .profile-demo-label { margin-top: 14px; color: var(--deep); font-size: 13px; }

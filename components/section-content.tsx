@@ -51,7 +51,9 @@ export function SectionContent({ section }: { section: string }) {
       </section>),
     equipo: (<section id="equipo" className="section team light" aria-labelledby="team-title">
         <div className="section-intro"><h2 id="team-title" data-reveal>Sobre nosotros</h2><p data-reveal>El equipo detrás de este proyecto.</p></div>
-        <div className="team-grid">{demoTeam.map((person, index) => <div className="profile" key={person.name} aria-label={`${person.name}`} data-reveal="row"><svg className="portrait-demo" viewBox="0 0 240 220" role="img" aria-label={`Avatar ilustrado de ${person.name}`}><rect width="240" height="220" fill={index % 3 === 0 ? '#730202' : index % 3 === 1 ? '#bf0b1a' : '#0d0d0d'} /><circle cx="120" cy="86" r="38" fill="#f2f2f2" /><path d="M43 220v-20q0-74 77-74t77 74v20" fill="#f2f2f2" /><path d={`M78 78q8-${48 + index * 2} 75-20l12 26-87-6`} fill={index % 2 ? '#0d0d0d' : '#730202'} /></svg><h3 className="profile-name">{person.name}</h3><p>{person.role}</p><p className="profile-bio">{person.bio}</p></div>)}</div>
+        <div className="team-grid">{demoTeam.map((person, index) => <div className="profile" key={person.name} aria-label={`${person.name}`} data-reveal="row">{person.photo
+          ? <Image src={`/media/equipo/${person.photo}.webp`} alt={`Retrato de ${person.name}`} width={800} height={1000} sizes="(max-width: 1000px) 44vw, 30vw" className="portrait-photo" />
+          : <span className="portrait-fallback"><svg className="portrait-demo" viewBox="0 0 240 300" role="img" aria-label={`Avatar ilustrado de ${person.name}`}><rect width="240" height="300" fill={index % 3 === 0 ? '#730202' : index % 3 === 1 ? '#bf0b1a' : '#0d0d0d'} /><g transform="translate(36 45) scale(.7)"><circle cx="120" cy="116" r="38" fill="#f2f2f2" /><path d="M43 300v-70q0-74 77-74t77 74v70" fill="#f2f2f2" /><path d={`M78 108q8-${48 + index * 2} 75-20l12 26-87-6`} fill={index % 2 ? '#0d0d0d' : '#730202'} /></g></svg></span>}<h3 className="profile-name">{person.name}</h3><p>{person.role}</p><p className="profile-bio">{person.bio}</p></div>)}</div>
       </section>),
   };
   return content[section] ?? null;
