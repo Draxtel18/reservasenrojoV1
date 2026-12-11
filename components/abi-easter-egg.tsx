@@ -78,7 +78,7 @@ function Heart() {
   </svg>;
 }
 
-function Snoopy() {
+function Snoopy({ gift }: { gift: 'heart' | 'flowers' }) {
   return <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
     <ellipse cx="11.2" cy="18.4" rx="3.6" ry="10.2" fill="#161616" transform="rotate(-8 11.2 18.4)" />
     <ellipse cx="36.8" cy="18.4" rx="3.6" ry="10.2" fill="#161616" transform="rotate(8 36.8 18.4)" />
@@ -86,10 +86,22 @@ function Snoopy() {
     <circle cx="19.6" cy="16.6" r="1.75" fill="#161616" />
     <circle cx="28.4" cy="16.6" r="1.75" fill="#161616" />
     <ellipse cx="24" cy="21.8" rx="2.6" ry="1.9" fill="#161616" />
-    <path d="M24 43.6c-4.9-3.4-8.3-6.1-8.3-9.5a4.5 4.5 0 0 1 8.3-2.2 4.5 4.5 0 0 1 8.3 2.2c0 3.4-3.4 6.1-8.3 9.5Z"
-      fill="#f27983" />
-    <circle cx="15.4" cy="33.2" r="3.5" fill="#fbf7f4" />
-    <circle cx="32.6" cy="33.2" r="3.5" fill="#fbf7f4" />
+    {gift === 'heart'
+      ? <>
+        <path d="M24 43.6c-4.9-3.4-8.3-6.1-8.3-9.5a4.5 4.5 0 0 1 8.3-2.2 4.5 4.5 0 0 1 8.3 2.2c0 3.4-3.4 6.1-8.3 9.5Z"
+          fill="#f27983" />
+        <circle cx="15.4" cy="33.2" r="3.5" fill="#fbf7f4" />
+        <circle cx="32.6" cy="33.2" r="3.5" fill="#fbf7f4" />
+      </>
+      : <>
+        <path d="M24 31.5v11M20.4 32.4 17.8 43M27.6 32.4 30.2 43"
+          stroke="#94a482" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+        <circle cx="18.4" cy="32.2" r="3.3" fill="#ffd7dc" />
+        <circle cx="29.8" cy="32.2" r="3.3" fill="#ffd7dc" />
+        <circle cx="24" cy="29.6" r="3.6" fill="#f27983" />
+        <circle cx="15.6" cy="37.4" r="3.2" fill="#fbf7f4" />
+        <circle cx="32.4" cy="37.4" r="3.2" fill="#fbf7f4" />
+      </>}
   </svg>;
 }
 
@@ -101,7 +113,7 @@ export function AbiEasterEgg() {
       {hearts.map((heart, index) => <span key={`heart-${index}`} data-heart className={`${styles.particle} ${styles.heart}`}
         style={{ ...heart.style, color: heart.tone }}><Heart /></span>)}
       {snoopys.map((snoopy, index) => <span key={`snoopy-${index}`} data-snoopy className={`${styles.particle} ${styles.snoopy}`}
-        style={snoopy.style}><Snoopy /></span>)}
+        style={snoopy.style}><Snoopy gift={index % 2 ? 'flowers' : 'heart'} /></span>)}
     </div>
 
     <div className={styles.stage}>
