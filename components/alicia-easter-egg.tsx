@@ -1,0 +1,104 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import styles from './alicia-easter-egg.module.css';
+
+/*
+ * Hidden celebration page for /equipo/alicia.
+ * The scattered petals and hearts are generated from a fixed seed so the server
+ * render and the client hydration produce the same positions.
+ */
+
+const PORTRAIT = {
+  src: '/media/equipo/alicia-maldonado.webp',
+  width: 800,
+  height: 1000,
+  alt: 'Retrato de Alicia Maldonado',
+};
+
+const ROSES = 14;
+const HEARTS = 16;
+
+function seeded(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const round = (value: number) => Math.round(value * 100) / 100;
+
+function scatter(random: () => number, minSize: number, maxSize: number, minDuration: number, maxDuration: number) {
+  return {
+    '--x': `${round(random() * 96)}%`,
+    '--y': `${round(4 + random() * 88)}%`,
+    '--size': `${round(minSize + random() * (maxSize - minSize))}px`,
+    '--duration': `${round(minDuration + random() * (maxDuration - minDuration))}s`,
+    '--delay': `${round(-random() * (maxDuration * 2))}s`,
+    '--drift': `${round((random() - 0.5) * 30)}vw`,
+    '--rotate': `${round(random() * 360)}deg`,
+    '--opacity': `${round(0.44 + random() * 0.4)}`,
+  } as unknown as React.CSSProperties;
+}
+
+const TONES = ['#ffd7dc', 'var(--pink)', '#ffe9ec', '#f27983'];
+
+const random = seeded(20260114);
+
+const petals = Array.from({ length: ROSES }, () => ({
+  tone: TONES[Math.floor(random() * TONES.length)],
+  style: scatter(random, 18, 40, 11, 22),
+}));
+
+const hearts = Array.from({ length: HEARTS }, () => ({
+  tone: TONES[Math.floor(random() * TONES.length)],
+  style: scatter(random, 13, 30, 9, 17),
+}));
+
+function Rose() {
+  return <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <g fill="currentColor">
+      {[0, 72, 144, 216, 288].map(angle => <circle key={`petal-${angle}`} cx="16" cy="9.4" r="5.6"
+        transform={`rotate(${angle} 16 16)`} opacity=".9" />)}
+      <circle cx="16" cy="16" r="4.8" />
+    </g>
+  </svg>;
+}
+
+function Heart() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M12 21.35 3.55 12.9a5.6 5.6 0 0 1 0-7.92 5.55 5.55 0 0 1 7.9 0L12 5.5l.55-.52a5.55 5.55 0 0 1 7.9 0 5.6 5.6 0 0 1 0 7.92Z" />
+  </svg>;
+}
+
+export function AliciaEasterEgg() {
+  return <main id="contenido" className={styles.page}>
+    <div className={styles.garden} data-garden aria-hidden="true">
+      {petals.map((petal, index) => <span key={`rose-${index}`} data-rose className={`${styles.particle} ${styles.rose}`}
+        style={{ ...petal.style, color: petal.tone }}><Rose /></span>)}
+      {hearts.map((heart, index) => <span key={`heart-${index}`} data-heart className={`${styles.particle} ${styles.heart}`}
+        style={{ ...heart.style, color: heart.tone }}><Heart /></span>)}
+    </div>
+
+    <div className={styles.stage}>
+      <p className={styles.kicker}>Un secreto escondido</p>
+
+      <figure className={styles.frame}>
+        <span className={styles.glow} aria-hidden="true" />
+        <Image className={styles.photo} src={PORTRAIT.src} alt={PORTRAIT.alt}
+          width={PORTRAIT.width} height={PORTRAIT.height}
+          sizes="(max-width: 700px) 62vw, 306px" quality={85} priority />
+      </figure>
+
+      <h1 className={styles.title} tabIndex={-1}>Alicia</h1>
+      <p className={styles.line}>Esta página no aparece en ningún menú. Solo alguien que te busca
+        podía llegar hasta acá.</p>
+      <Link className={styles.back} href="/equipo">← Volver al equipo</Link>
+    </div>
+  </main>;
+}

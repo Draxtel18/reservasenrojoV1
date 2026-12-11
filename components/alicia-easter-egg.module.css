@@ -1,0 +1,197 @@
+.page {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 84px);
+  padding: clamp(18px, 4svh, 56px) var(--margin) clamp(22px, 4.6svh, 72px);
+  overflow: hidden;
+  text-align: center;
+  background:
+    radial-gradient(88% 68% at 50% 0%, #930812 0%, rgba(115, 2, 2, .94) 32%, rgba(48, 4, 9, .97) 66%, var(--ink) 100%);
+}
+
+.page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(76% 62% at 50% 46%, transparent 26%, rgba(13, 13, 13, .62) 100%);
+}
+
+.garden {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  opacity: 0;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.particle svg { display: block; width: 100%; height: 100%; }
+
+.rose {
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  animation-name: petalFall;
+  animation-duration: var(--duration);
+  animation-delay: var(--delay);
+}
+
+.heart {
+  bottom: 0;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  animation-name: heartRise;
+  animation-duration: var(--duration);
+  animation-delay: var(--delay);
+}
+
+.stage {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: clamp(11px, 2svh, 20px);
+  max-width: 560px;
+}
+
+.kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .38em;
+  text-indent: .38em;
+  text-transform: uppercase;
+  color: rgba(242, 121, 131, .95);
+  animation: fadeUp .8s ease-out .1s both;
+}
+
+.frame {
+  position: relative;
+  width: clamp(168px, min(26vw, 34svh), 280px);
+  aspect-ratio: 4 / 5;
+  padding: 9px;
+  border-radius: 999px 999px 8px 8px;
+  background: linear-gradient(158deg, var(--paper) 0%, rgba(242, 121, 131, .96) 46%, rgba(242, 242, 242, .74) 100%);
+  box-shadow: 0 30px 74px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(242, 242, 242, .16);
+  animation: frameIn 1s cubic-bezier(.16, .84, .28, 1) both, float 7.5s ease-in-out 1s infinite;
+}
+
+.glow {
+  position: absolute;
+  inset: -24% -32%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(242, 121, 131, .52), rgba(191, 11, 26, .3) 56%, transparent 78%);
+  filter: blur(22px);
+  animation: breathe 7s ease-in-out infinite;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 999px 999px 4px 4px;
+}
+
+.title {
+  margin-top: 4px;
+  font-size: clamp(38px, min(7vw, 8.6svh), 84px);
+  font-weight: 900;
+  letter-spacing: -.055em;
+  line-height: .94;
+  animation: fadeUp .9s ease-out .28s both;
+}
+
+.line {
+  max-width: 36ch;
+  font-size: clamp(13.5px, 1.05vw, 15px);
+  line-height: 1.7;
+  color: rgba(242, 242, 242, .74);
+  animation: fadeUp .9s ease-out .44s both;
+}
+
+.back {
+  margin-top: 4px;
+  padding: 12px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: rgba(242, 121, 131, .55);
+  text-underline-offset: 7px;
+  transition: color .2s, text-decoration-color .2s;
+  animation: fadeUp .9s ease-out .58s both;
+}
+
+.back:hover { color: var(--pink); text-decoration-color: var(--pink); }
+
+@keyframes petalFall {
+  0% { transform: translate3d(0, -18vh, 0) rotate(var(--rotate)); opacity: 0; }
+  9% { opacity: var(--opacity); }
+  86% { opacity: var(--opacity); }
+  100% { transform: translate3d(var(--drift), 118vh, 0) rotate(calc(var(--rotate) + 320deg)); opacity: 0; }
+}
+
+@keyframes heartRise {
+  0% { transform: translate3d(0, 16vh, 0) scale(.65); opacity: 0; }
+  11% { opacity: var(--opacity); }
+  84% { opacity: var(--opacity); }
+  100% { transform: translate3d(var(--drift), -116vh, 0) scale(1.06); opacity: 0; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes frameIn {
+  from { opacity: 0; transform: translate3d(0, 26px, 0) scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -9px, 0); }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: .7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.07); }
+}
+
+@media (max-width: 700px) {
+  .particle:nth-child(3n) { display: none; }
+  .frame { width: clamp(190px, 62vw, 240px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .particle,
+  .glow,
+  .kicker,
+  .title,
+  .frame,
+  .line,
+  .back {
+    animation: none;
+  }
+
+  .particle {
+    top: auto;
+    bottom: var(--y);
+    opacity: .3;
+  }
+}
