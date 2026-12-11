@@ -58,6 +58,17 @@
   animation-delay: var(--delay);
 }
 
+/* A stylised white beagle drifting down between the petals. */
+.snoopy {
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  animation-name: snoopyDrift;
+  animation-duration: var(--duration);
+  animation-delay: var(--delay);
+}
+
 .stage {
   position: relative;
   z-index: 2;
@@ -163,6 +174,14 @@
   100% { transform: translate3d(var(--drift), -116vh, 0) scale(1.06); opacity: 0; }
 }
 
+@keyframes snoopyDrift {
+  0% { transform: translate3d(0, -20vh, 0) rotate(-9deg); opacity: 0; }
+  8% { opacity: var(--opacity); }
+  50% { transform: translate3d(calc(var(--drift) * .6), 46vh, 0) rotate(7deg); }
+  88% { opacity: var(--opacity); }
+  100% { transform: translate3d(var(--drift), 116vh, 0) rotate(-5deg); opacity: 0; }
+}
+
 @keyframes fadeUp {
   from { opacity: 0; transform: translate3d(0, 18px, 0); }
   to { opacity: 1; transform: none; }
@@ -193,6 +212,7 @@
 @media (prefers-reduced-motion: reduce) {
   .rose { animation-duration: calc(var(--duration) * 1.35); }
   .heart { animation-duration: calc(var(--duration) * 1.45); }
+  .snoopy { animation-duration: calc(var(--duration) * 1.25); }
   .glow { animation-duration: 10s; }
   .frame { animation-duration: 1s, 10s; }
   .particle { opacity: var(--opacity); }

@@ -19,6 +19,7 @@ const PORTRAIT = {
 
 const ROSES = 14;
 const HEARTS = 16;
+const SNOOPIES = 6;
 
 function seeded(seed: number): () => number {
   let state = seed;
@@ -59,6 +60,8 @@ const hearts = Array.from({ length: HEARTS }, () => ({
   style: scatter(random, 13, 30, 9, 17),
 }));
 
+const snoopys = Array.from({ length: SNOOPIES }, () => ({ style: scatter(random, 26, 46, 16, 28) }));
+
 function Rose() {
   return <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
     <g fill="currentColor">
@@ -75,6 +78,17 @@ function Heart() {
   </svg>;
 }
 
+function Snoopy() {
+  return <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <circle cx="24" cy="20" r="12" fill="#fbf7f4" />
+    <ellipse cx="11.6" cy="17.6" rx="4.2" ry="9" fill="#161616" transform="rotate(-10 11.6 17.6)" />
+    <ellipse cx="36.4" cy="17.6" rx="4.2" ry="9" fill="#161616" transform="rotate(10 36.4 17.6)" />
+    <circle cx="19.6" cy="18" r="1.8" fill="#161616" />
+    <circle cx="28.4" cy="18" r="1.8" fill="#161616" />
+    <ellipse cx="24" cy="24.6" rx="2.9" ry="2.1" fill="#161616" />
+  </svg>;
+}
+
 export function AbiEasterEgg() {
   return <main id="contenido" className={styles.page}>
     <div className={styles.garden} data-garden aria-hidden="true">
@@ -82,6 +96,8 @@ export function AbiEasterEgg() {
         style={{ ...petal.style, color: petal.tone }}><Rose /></span>)}
       {hearts.map((heart, index) => <span key={`heart-${index}`} data-heart className={`${styles.particle} ${styles.heart}`}
         style={{ ...heart.style, color: heart.tone }}><Heart /></span>)}
+      {snoopys.map((snoopy, index) => <span key={`snoopy-${index}`} data-snoopy className={`${styles.particle} ${styles.snoopy}`}
+        style={snoopy.style}><Snoopy /></span>)}
     </div>
 
     <div className={styles.stage}>

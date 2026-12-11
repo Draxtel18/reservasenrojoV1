@@ -5,7 +5,7 @@ type Particle = { name: string; duration: string; playState: string };
 // In dev, Next injects the CSS module after hydration, so the first paint can
 // briefly report `animation-name: none`. Poll instead of reading once.
 const readParticles = (page: Page) => page
-  .locator('[data-rose], [data-heart]')
+  .locator('[data-rose], [data-heart], [data-snoopy]')
   .evaluateAll(elements => elements.map(element => {
     const style = getComputedStyle(element);
     return { name: style.animationName, duration: style.animationDuration, playState: style.animationPlayState };
@@ -18,7 +18,7 @@ test('the hidden abi page greets her with roses, hearts and her portrait', async
   const response = await page.goto('/equipo/abi');
   expect(response?.status()).toBe(200);
   await expect(page.locator('h1')).toHaveText('abisita');
-  await expect(page.getByText('esta pagina solo esta disponible para la papita mas linda de todo todito el universo')).toBeVisible();
+  await expect(page.getByText('esta pagina solo esta disponible para mi papita, la mas linda de todo todito el universo')).toBeVisible();
 
   const portrait = page.getByRole('img', { name: 'Retrato de Alicia Maldonado' });
   await expect(portrait).toBeVisible();
@@ -35,6 +35,7 @@ test('the hidden abi page greets her with roses, hearts and her portrait', async
   await expect(field).toHaveAttribute('aria-hidden', 'true');
   expect(await field.locator('[data-rose]').count()).toBeGreaterThan(8);
   expect(await field.locator('[data-heart]').count()).toBeGreaterThan(8);
+  expect(await field.locator('[data-snoopy]').count()).toBeGreaterThan(2);
 
   await expect.poll(async () => (await readParticles(page)).every(particle => particle.name !== 'none')).toBe(true);
 });
