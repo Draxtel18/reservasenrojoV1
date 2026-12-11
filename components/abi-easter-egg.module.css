@@ -37,6 +37,7 @@
 }
 
 .particle svg { display: block; width: 100%; height: 100%; }
+.particle img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 .rose {
   top: 0;
@@ -67,6 +68,12 @@
   animation-name: snoopyDrift;
   animation-duration: var(--duration);
   animation-delay: var(--delay);
+}
+
+/* A hand-supplied drawing carries fine detail, so it gets extra size to read. */
+.snoopy.custom {
+  width: calc(var(--size) * 1.4);
+  height: calc(var(--size) * 1.4);
 }
 
 .stage {

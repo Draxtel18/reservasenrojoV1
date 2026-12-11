@@ -105,15 +105,18 @@ function Snoopy({ gift }: { gift: 'heart' | 'flowers' }) {
   </svg>;
 }
 
-export function AbiEasterEgg() {
+export function AbiEasterEgg({ customSnoopy }: { customSnoopy?: string }) {
   return <main id="contenido" className={styles.page}>
     <div className={styles.garden} data-garden aria-hidden="true">
       {petals.map((petal, index) => <span key={`rose-${index}`} data-rose className={`${styles.particle} ${styles.rose}`}
         style={{ ...petal.style, color: petal.tone }}><Rose /></span>)}
       {hearts.map((heart, index) => <span key={`heart-${index}`} data-heart className={`${styles.particle} ${styles.heart}`}
         style={{ ...heart.style, color: heart.tone }}><Heart /></span>)}
-      {snoopys.map((snoopy, index) => <span key={`snoopy-${index}`} data-snoopy className={`${styles.particle} ${styles.snoopy}`}
-        style={snoopy.style}><Snoopy gift={index % 2 ? 'flowers' : 'heart'} /></span>)}
+      {snoopys.map((snoopy, index) => <span key={`snoopy-${index}`} data-snoopy
+        className={`${styles.particle} ${styles.snoopy}${customSnoopy ? ` ${styles.custom}` : ''}`}
+        style={snoopy.style}>{customSnoopy
+          ? <img src={customSnoopy} alt="" />
+          : <Snoopy gift={index % 2 ? 'flowers' : 'heart'} />}</span>)}
     </div>
 
     <div className={styles.stage}>

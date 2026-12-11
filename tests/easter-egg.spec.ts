@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 
 type Particle = { name: string; duration: string; playState: string };
 
@@ -44,6 +46,30 @@ test('the decorations keep moving even when the system asks for reduced motion',
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/equipo/abi');
   await expect.poll(async () => allMoving(await readParticles(page))).toBe(true);
+});
+
+test('a personal snoopy file replaces the drawn dogs', async ({ page }) => {
+  const file = path.join(process.cwd(), 'public', 'media', 'snoopy.svg');
+  // The owner may keep a real drawing there; restore it after the probe.
+  const original = existsSync(file) ? readFileSync(file) : null;
+  writeFileSync(file, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#f2f2f2"/></svg>');
+  try {
+    await page.goto('/equipo/abi');
+    const images = page.locator('[data-snoopy] img');
+    await expect(images).toHaveCount(6);
+    await expect(images.first()).toHaveAttribute('src', '/media/snoopy.svg');
+    await expect(page.locator('[data-snoopy] svg')).toHaveCount(0);
+  } finally {
+    if (original) writeFileSync(file, original);
+    else if (existsSync(file)) unlinkSync(file);
+  }
+
+  await page.goto('/equipo/abi');
+  if (original) {
+    await expect(page.locator('[data-snoopy] img')).toHaveCount(6);
+  } else {
+    await expect(page.locator('[data-snoopy] svg')).toHaveCount(6);
+  }
 });
 
 test('the easter egg stays unlisted in the team section', async ({ page }) => {
