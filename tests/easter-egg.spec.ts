@@ -122,6 +122,38 @@ test('the soundtrack plays audio with the video surface hidden', async ({ page }
   await expect(page.locator('iframe')).toHaveCount(0);
 });
 
+test('the soundtrack button pauses and resumes the audio', async ({ page }) => {
+  // A stub player keeps this test off the network and drives the state machine.
+  await page.addInitScript(() => {
+    class FakePlayer {
+      events: { onReady(event: unknown): void; onStateChange(event: { data: number }): void };
+      constructor(_element: unknown, options: { events: FakePlayer['events'] }) {
+        this.events = options.events;
+        setTimeout(() => this.events.onReady({ target: this }), 30);
+      }
+      playVideo() { this.events.onStateChange({ data: 1 }); }
+      pauseVideo() { this.events.onStateChange({ data: 2 }); }
+      destroy() { /* noop */ }
+    }
+    (window as unknown as { YT: unknown }).YT = { Player: FakePlayer };
+  });
+
+  await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: '<html>fixture</html>' }));
+  await page.goto('/equipo/abi');
+
+  const card = page.locator('[data-player]');
+  await expect(card.getByRole('button', { name: 'Pausar Mi Deseo (en vivo)' })).toBeVisible();
+  await expect(card.getByText('Sonando')).toBeVisible();
+
+  await card.getByRole('button', { name: 'Pausar Mi Deseo (en vivo)' }).click();
+  await expect(card.getByRole('button', { name: 'Reproducir Mi Deseo (en vivo)' })).toBeVisible();
+  await expect(card.getByText('Tocar Mi Deseo')).toBeVisible();
+
+  await card.getByRole('button', { name: 'Reproducir Mi Deseo (en vivo)' }).click();
+  await expect(card.getByRole('button', { name: 'Pausar Mi Deseo (en vivo)' })).toBeVisible();
+  await expect(card.getByText('Sonando')).toBeVisible();
+});
+
 test('the easter egg stays unlisted in the team section', async ({ page }) => {
   await page.goto('/equipo');
   await expect(page.locator('a[href*="/equipo/"]')).toHaveCount(0);

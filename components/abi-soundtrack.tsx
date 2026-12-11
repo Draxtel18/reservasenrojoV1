@@ -60,6 +60,7 @@ export function AbiSoundtrack() {
         onStateChange(event) {
           if (!active) return;
           if (event.data === 1 || event.data === 3) setPlaying(true);
+          if (event.data === 2) setPlaying(false);
           if (event.data === 0) { try { player.current?.playVideo(); } catch { /* Loop is best effort. */ } }
         },
         onError() { if (active) setPlaying(false); },
