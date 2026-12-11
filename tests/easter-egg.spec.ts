@@ -72,30 +72,34 @@ test('a personal snoopy file replaces the drawn dogs', async ({ page }) => {
   }
 });
 
-test('the soundtrack loads the official track only on request', async ({ page }) => {
+test('the soundtrack tries to play on entry and keeps a manual start', async ({ page }) => {
   await page.route('https://www.youtube-nocookie.com/**', route => route.fulfill({ contentType: 'text/html', body: '<html>fixture</html>' }));
-  const embeds: string[] = [];
-  page.on('request', request => {
-    if (request.url().includes('/embed/')) embeds.push(request.url());
-  });
+  // The player API is what reports autoplay state; block it so the fallback path is exercised.
+  await page.route('https://www.youtube.com/**', route => route.abort());
 
   await page.goto('/equipo/abi');
-  await expect(page.locator('iframe')).toHaveCount(0);
-  expect(embeds).toHaveLength(0);
-
-  const toggle = page.getByRole('button', { name: 'Escuchar Mi Deseo (en vivo) de Ca7riel & Paco Amoroso' });
-  await expect(toggle).toBeVisible();
-  await toggle.click();
 
   const frame = page.locator('[data-player] iframe');
   await expect(frame).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/kAsrbCLGPGk\?/);
-  await expect(frame).toHaveAttribute('src', /autoplay=1/);
-  await expect(frame).toHaveAttribute('src', /loop=1&playlist=kAsrbCLGPGk/);
+  const params = new URL((await frame.getAttribute('src'))!).searchParams;
+  expect(params.get('autoplay')).toBe('1');
+  expect(params.get('loop')).toBe('1');
+  expect(params.get('playlist')).toBe('kAsrbCLGPGk');
+  expect(params.get('enablejsapi')).toBe('1');
+  expect(params.get('origin')).toBe('http://127.0.0.1:3000');
+
   await expect(page.getByText('Mi Deseo (en vivo) · Ca7riel & Paco Amoroso')).toBeVisible();
   await expect(page.getByRole('link', { name: /Versión original/ }))
     .toHaveAttribute('href', 'https://www.youtube.com/watch?v=FlO-W844Lc4');
 
-  await page.getByRole('button', { name: 'Cerrar el soundtrack' }).click();
+  // If the browser blocks the sound, one tap re-embeds the player inside the gesture.
+  const start = page.getByRole('button', { name: 'Reproducir Mi Deseo (en vivo)' });
+  await expect(start).toBeVisible();
+  await start.click();
+  await expect(page.locator('[data-player] iframe')).toHaveAttribute('src', /autoplay=1/);
+
+  await page.getByRole('button', { name: 'Quitar el soundtrack' }).click();
+  await expect(page.locator('[data-player]')).toHaveCount(0);
   await expect(page.locator('iframe')).toHaveCount(0);
 });
 

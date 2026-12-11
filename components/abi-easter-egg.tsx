@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { AbiSoundtrack } from '@/components/abi-soundtrack';
 import styles from './abi-easter-egg.module.css';
 
 /*
@@ -17,21 +17,6 @@ const PORTRAIT = {
   height: 1000,
   alt: 'Retrato de Alicia Maldonado',
 };
-
-// The label blocks embedding on the studio track, so the in-page player uses the
-// live performance that still allows it, plus a link to the official audio.
-const SOUNDTRACK = {
-  videoId: 'kAsrbCLGPGk',
-  title: 'Mi Deseo (en vivo)',
-  artist: 'Ca7riel & Paco Amoroso',
-  official: 'https://www.youtube.com/watch?v=FlO-W844Lc4',
-};
-
-const SOUNDTRACK_SRC = (origin: string) => `https://www.youtube-nocookie.com/embed/${SOUNDTRACK.videoId}?`
-  + new URLSearchParams({
-    autoplay: '1', loop: '1', playlist: SOUNDTRACK.videoId,
-    rel: '0', playsinline: '1', hl: 'es', origin,
-  });
 
 const ROSES = 14;
 const HEARTS = 16;
@@ -122,9 +107,6 @@ function Snoopy({ gift }: { gift: 'heart' | 'flowers' }) {
 }
 
 export function AbiEasterEgg({ customSnoopy }: { customSnoopy?: string }) {
-  // The embed is created only after a click, with the page origin YouTube expects.
-  const [soundtrack, setSoundtrack] = useState<string | null>(null);
-
   return <main id="contenido" className={styles.page}>
     <div className={styles.garden} data-garden aria-hidden="true">
       {petals.map((petal, index) => <span key={`rose-${index}`} data-rose className={`${styles.particle} ${styles.rose}`}
@@ -153,24 +135,6 @@ export function AbiEasterEgg({ customSnoopy }: { customSnoopy?: string }) {
       <Link className={styles.back} href="/equipo">← Volver al equipo</Link>
     </div>
 
-    <div className={styles.soundtrack}>
-      {soundtrack
-        ? <div className={styles.player} data-player>
-          <div className={styles.playerHead}>
-            <p><span>Soundtrack</span>{SOUNDTRACK.title} · {SOUNDTRACK.artist}</p>
-            <button type="button" aria-label="Cerrar el soundtrack" onClick={() => setSoundtrack(null)}>×</button>
-          </div>
-          <iframe className={styles.playerFrame} src={SOUNDTRACK_SRC(soundtrack)}
-            title={`${SOUNDTRACK.title} de ${SOUNDTRACK.artist}`} referrerPolicy="strict-origin-when-cross-origin"
-            allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-          <a className={styles.playerLink} href={SOUNDTRACK.official} target="_blank" rel="noreferrer">
-            Versión original <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-        : <button type="button" className={styles.soundtrackToggle} onClick={() => setSoundtrack(window.location.origin)}
-          aria-expanded="false" aria-label={`Escuchar ${SOUNDTRACK.title} de ${SOUNDTRACK.artist}`}>
-          <span aria-hidden="true">♪</span> Soundtrack: {SOUNDTRACK.title}
-        </button>}
-    </div>
+    <AbiSoundtrack />
   </main>;
 }
