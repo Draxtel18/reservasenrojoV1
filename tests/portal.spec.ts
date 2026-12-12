@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { demoTeam } from '../content/demo';
 
 test('the cover leads to independent section pages and back', async ({ page }) => {
   await page.goto('/');
@@ -38,7 +39,7 @@ test('every published format is a real deep link with its own content', async ({
     await expect(page.locator('h1')).toHaveText(title);
     await expect(page.getByRole('link', { name: 'Volver a la portada', exact: true }).first()).toBeVisible();
   }
-  await expect(page.locator('.profile')).toHaveCount(9);
+  await expect(page.locator('.profile')).toHaveCount(demoTeam.length);
   const response = await page.goto('/seccion-inexistente');
   expect(response?.status()).toBe(404);
   await expect(page.locator('main h1')).toHaveText('Página no encontrada');

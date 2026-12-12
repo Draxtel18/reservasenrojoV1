@@ -8,7 +8,7 @@ export function Footer() {
     <p className="footer-name" data-reveal="text">Reservas en rojo</p>
     <div className="footer-bottom">
       <Link href="/" aria-label="Reservas en rojo, volver al inicio"><Image src="/media/logo-transparent.webp" alt="Logo oficial de Reservas en rojo" width={151} height={101} /></Link>
-      <div><p>Proyecto transmedia.<br />Piura, Perú.</p><p><strong>Créditos</strong><br />Reportaje y textos: [nombres].<br />Fotografía: [nombre].<br />Diseño e ilustraciones: [nombres].<br />Producción audiovisual y edición: [nombres].<br />Desarrollo web: [nombre o equipo].</p></div>
+      <div><p>Proyecto transmedia.<br />Piura, Perú.</p></div>
       <nav aria-label="Navegación del pie de página">{sections.map(([id, label]) => isComingSoon(id)
         ? <span key={id} className="footer-soon">{label} <span className="portal-pill">{comingSoonLabel}</span></span>
         : <Link key={id} href={`/${id}`}>{label}</Link>)}</nav>

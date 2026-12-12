@@ -201,10 +201,8 @@ dialog::backdrop { background: rgb(13 13 13 / .8); }
 .portal-podcast .portal-media { grid-column: 1; grid-row: 1; }
 .portal-podcast .portal-copy { grid-column: 2; }
 .portal-podcast .portal-media img { aspect-ratio: 1.2; }
-.portal-participa .portal-link { grid-template-columns: 1fr; gap: 35px; }
-.portal-participa .portal-copy { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 60px; }
-.portal-participa .portal-copy > p, .portal-participa .portal-action { margin-top: 0; }
-.portal-participa .portal-media img { aspect-ratio: 3; }
+.portal-participa .portal-link { grid-template-columns: 1.15fr .85fr; gap: 8%; align-items: center; }
+.portal-participa .portal-media img { aspect-ratio: 3 / 4; object-position: 22% center; }
 .portal-cronologia .portal-link { grid-template-columns: 1fr 240px; }
 .portal-cronologia .portal-copy { padding-left: 28px; border-left: 5px solid var(--red); }
 .portal-cronologia .portal-copy > p { max-width: 60ch; }
@@ -352,12 +350,12 @@ html[data-motion="enabled"] [data-motion-state="pending"] { opacity: 0; }
   .brand img { width: 125px; height: 57px; }
   .portal { padding-block: 55px; }
   .portal-index { gap: 8px 24px; padding-bottom: 35px; }
-  .portal-link, .portal-comic .portal-link, .portal-podcast .portal-link, .portal-cronologia .portal-link, .portal-lectura .portal-link { grid-template-columns: 1fr; gap: 32px; }
-  .portal-reportaje .portal-copy, .portal-participa .portal-copy { grid-template-columns: 1fr; gap: 22px; }
+  .portal-link, .portal-comic .portal-link, .portal-participa .portal-link, .portal-podcast .portal-link, .portal-cronologia .portal-link, .portal-lectura .portal-link { grid-template-columns: 1fr; gap: 32px; }
+  .portal-reportaje .portal-copy { grid-template-columns: 1fr; gap: 22px; }
   .portal-podcast .portal-media, .portal-podcast .portal-copy, .portal-lectura .portal-media, .portal-lectura .portal-copy { grid-column: auto; grid-row: auto; }
   .portal-podcast .portal-media, .portal-lectura .portal-media { grid-row: auto; }
   .portal-reportaje .portal-media img { aspect-ratio: 1.5; }
-  .portal-participa .portal-media img { aspect-ratio: 1.7; }
+  .portal-participa .portal-media img { aspect-ratio: 4 / 5; }
   .portal-cronologia .portal-media img { aspect-ratio: 1.8; }
   .portal-lectura .portal-copy { padding-top: 0; }
   .team-invitation { padding: 30px; }
